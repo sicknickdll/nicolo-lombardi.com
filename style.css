@@ -2851,6 +2851,16 @@ html.tarot-page .header {
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* the golden glove: the tarot page's own cursors (desktop mouse only) */
+@media (hover: hover) and (pointer: fine) {
+  .tarot {
+    --cursor-default: url("/assets/cursors/tarot/pointer.png") 3 2, default;
+    --cursor-pointer: url("/assets/cursors/tarot/pointer.png") 3 2, pointer;
+    --cursor-click: url("/assets/cursors/tarot/pointer.png") 3 2, pointer;
+    --cursor-grab: url("/assets/cursors/tarot/grab.png") 20 22, grab;
+    --cursor-grabbing: url("/assets/cursors/tarot/grabbing.png") 19 22, grabbing;
+  }
+}
 .tr-stage {
   position: absolute;
   inset: 0;
