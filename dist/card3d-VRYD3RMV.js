@@ -1,4 +1,4 @@
-import{A as mt,C as yt,L as xt,Q as Mt,f as E,j as ut,k as vt,s as W,u as ht,v as ft,x as _,z as Y}from"./chunk-HWQQQTY2.js";var B=1.5,wt=.012,Et=.95,Ct=3.3,St=.9,kt=`
+import{B as Y,C as mt,E as yt,R as xt,W as Mt,g as E,k as ut,l as vt,t as W,v as ht,w as ft,y as _}from"./chunk-AKPZKA7A.js";var B=1.5,wt=.012,Et=.95,Ct=3.3,St=.9,kt=`
 uniform float uBulge;
 uniform float uFold;   // 0 flat \u2026 1 folded in half
 uniform float uSide;   // +1 on the front face of the card, -1 on the back face

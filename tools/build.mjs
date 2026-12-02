@@ -25,6 +25,7 @@ import {
   tarotMarkup,
   aquariumMarkup,
   pointArtMarkup,
+  rotationMarkup,
   projectImages,
   projectMarkup,
 } from "../js/views.js";
@@ -359,6 +360,38 @@ write(
   pointArtMarkup(),
 );
 
+// On Rotation: the albums I play most on Spotify as CD cases (js/listening/). The page lists the
+// albums; the cases are drawn by the script.
+const rotation = archiveExperiences.find((x) => x.id === "on-rotation");
+write(
+  "archive/on-rotation",
+  head({
+    title: `On Rotation — Archive, ${NAME}`,
+    description: rotation.blurb,
+    path: "/archive/on-rotation/",
+    image: existsSync(join(root, "assets/og/on-rotation.jpg")) ? "/assets/og/on-rotation.jpg" : "/assets/og-image.jpg",
+    imageAlt: "On Rotation: CD jewel cases of the albums on repeat",
+    schema: [
+      {
+        "@type": "CreativeWork",
+        url: `${SITE}/archive/on-rotation/`,
+        name: "On Rotation",
+        description: rotation.blurb,
+        genre: "Interactive experience",
+        inLanguage: "en",
+        author: { "@id": person["@id"] },
+      },
+      breadcrumbs([
+        [NAME, "/"],
+        ["Archive", "/archive/"],
+        ["On Rotation", "/archive/on-rotation/"],
+      ]),
+      person,
+    ],
+  }),
+  rotationMarkup(),
+);
+
 // POINT-ART was first called I see u: its old address forwards to the new one.
 mkdirSync(join(root, "archive", "i-see-u"), { recursive: true });
 writeFileSync(
@@ -489,6 +522,7 @@ const pages = [
   ...archiveCollections.map((c) => [`/archive/${c.id}/`, c.items.map((i) => i.front)]),
   ["/archive/tarot/", CARDS.filter((c) => DECK_IDS.includes(c.id)).map((c) => c.art)],
   ["/archive/point-art/", existsSync(join(root, "assets/og/point-art.jpg")) ? ["/assets/og/point-art.jpg"] : []],
+  ...(rotation.hidden ? [] : [["/archive/on-rotation/", []]]),
   ["/privacy/", []],
   ...projects.map((p) => [`/work/${p.id}/`, [p.cover, ...projectImages(p)]]),
 ];

@@ -1,0 +1,55 @@
+# On Rotation (/archive/on-rotation/): every Monday, fetches the albums I play most on Spotify
+# (tools/spotify.mjs), rebuilds the site and pushes, so GitHub Pages republishes it.
+# Needs three repository secrets: SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN
+# (from `node tools/spotify-connect.mjs`, see the README). Without them it does nothing.
+# Run it by hand: Actions → Update On Rotation → Run workflow.
+name: Update On Rotation
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: on-rotation
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the keys
+        id: keys
+        env:
+          ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+        run: |
+          if [ -n "$ID" ] && [ -n "$TOKEN" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "No Spotify secrets yet: nothing to do."; fi
+      - uses: actions/checkout@v4
+        if: steps.keys.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.keys.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.keys.outputs.ok == 'true'
+        run: npm ci --no-audit --no-fund
+      - name: Fetch the albums
+        if: steps.keys.outputs.ok == 'true'
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+        run: node tools/spotify.mjs
+      - name: Rebuild and push if they changed
+        if: steps.keys.outputs.ok == 'true'
+        run: |
+          # only the albums count as a change (the date in albums.js changes every run)
+          if git diff --quiet -I '^export const UPDATED' -- js/listening assets/archive/listening && [ -z "$(git ls-files --others --exclude-standard assets/archive/listening)" ]; then
+            echo "Same albums as last week."; exit 0
+          fi
+          node tools/build.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "On Rotation: this week's albums from Spotify"
+          git push
