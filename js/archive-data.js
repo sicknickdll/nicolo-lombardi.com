@@ -41,7 +41,7 @@ export const experiences = [
     title: "POINT-ART",
     label: "point-art",
     blurb:
-      "Hold your cursor still and a finger from the history of painting points right at it. Michelangelo, Leonardo, Caravaggio and more, the most famous paintings first, each with its title, painter and collection.",
+      "Click anywhere and a finger from the history of painting points right at it. Michelangelo, Leonardo, Caravaggio and more, the most famous paintings first, each with its title, painter and collection.",
     icon: [],
   },
 ];

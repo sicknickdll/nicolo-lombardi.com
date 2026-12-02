@@ -310,13 +310,13 @@ export function aquariumMarkup() {
 <noscript><p class="aq-noscript">The water needs JavaScript.</p></noscript></section>`.replace(/\n/g, "");
 }
 
-// /archive/point-art/: POINT-ART (js/point-art/point-art.js). A white page; hold the cursor still and a painting
+// /archive/point-art/: POINT-ART (js/point-art/point-art.js). A white page; click and a painting
 // covers it, its finger pointing at the cursor; the label (bottom right) says what it is and
 // where it hangs. The list below is for search engines and screen readers.
 export function pointArtMarkup() {
   const x = experiences.find((e) => e.id === "point-art");
-  return `<section class="pointart" aria-labelledby="is-h1"><header class="sr-only"><nav aria-label="Breadcrumb"><a href="/archive/">Archive</a></nav><h1 id="is-h1">Point-art</h1><p>${esc(x.blurb)}</p><p>Hold the mouse still, or tap the screen, and a painting appears whose finger points at that spot. Move to make it go away. Enter or Space asks for one with the keyboard, Escape clears it.</p></header>
-<div class="is-stage" role="application" aria-label="Hold the cursor still"><img class="is-img" alt="" draggable="false" decoding="async"></div>
+  return `<section class="pointart" aria-labelledby="is-h1"><header class="sr-only"><nav aria-label="Breadcrumb"><a href="/archive/">Archive</a></nav><h1 id="is-h1">Point-art</h1><p>${esc(x.blurb)}</p><p>Click or tap the screen, and a painting appears whose finger points at that spot. Move to make it go away. Enter or Space asks for one with the keyboard, Escape clears it.</p></header>
+<div class="is-stage" role="application" aria-label="Click anywhere"><img class="is-img" alt="" draggable="false" decoding="async"></div>
 <div class="is-empty" aria-hidden="true"><p class="is-hint"></p></div>
 <canvas class="is-intro" aria-hidden="true"></canvas>
 <a class="is-x" href="/archive/" aria-label="Close, back to the Archive"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></a>
