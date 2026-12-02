@@ -4908,7 +4908,7 @@ html.aquarium-page .header {
 }
 
 /* ── /archive/point-art/: POINT-ART (js/point-art/) ─────────────────────────────────
-   After Pointer Pointer: a plain white page; hold the cursor still and a painting fills it, its
+   After Pointer Pointer: a plain white page; click and a painting fills it, its
    sitter looking at the cursor. The caption sits bottom right, like a museum label. */
 html:has(.pointart),
 html:has(.pointart) body {
@@ -4958,7 +4958,7 @@ html:has(.pointart) .header {
 /* after the opening: one line, Helvetica Light */
 .is-hint {
   margin: 0;
-  font: 300 clamp(17px, 1.6vw, 22px) / 1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 700 clamp(17px, 1.6vw, 22px) / 1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
   letter-spacing: 0.01em;
   color: #111;
   opacity: 0;

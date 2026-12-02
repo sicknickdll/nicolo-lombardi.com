@@ -1,5 +1,5 @@
-// /archive/point-art/: POINT-ART. Hold the cursor still and a painting appears whose finger points
-// right at it. Move, and the painting is gone. After Pointer Pointer (pointerpointer.com), with
+// /archive/point-art/: POINT-ART. Click anywhere and a painting appears whose finger points
+// right at the click. Move away, and the painting is gone. After Pointer Pointer (pointerpointer.com), with
 // paintings instead of photographs: the paintings and where each finger points are in
 // js/point-art/paintings.js, made by tools/point-art/ (see the README); the matching is js/point-art/match.js.
 import { PAINTINGS } from "./paintings.js";
@@ -7,7 +7,6 @@ import { pick } from "./match.js";
 import { playIntro } from "./intro.js";
 import { navigateTo } from "../menu.js";
 
-const STILL = 320; // ms the cursor must rest before someone points
 const SLACK = 6; // px the cursor may drift while a painting is shown
 
 export function mountPointArt(root) {
@@ -21,7 +20,7 @@ export function mountPointArt(root) {
     credit = root.querySelector(".is-credit"),
     exitBtn = root.querySelector(".is-x"),
     touch = matchMedia("(hover: none)");
-  hint.textContent = touch.matches ? "Tap anywhere" : "Hold your cursor still";
+  hint.textContent = touch.matches ? "Tap anywhere" : "Click anywhere";
   // the opening mosaic of pointing hands (js/point-art/intro.js); until it is over, nothing else happens
   let intro = null;
   const hello = () => ((intro = null), root.classList.add("is-hello"));
@@ -150,13 +149,12 @@ export function mountPointArt(root) {
     if (cite.contains(e.target) || credit.contains(e.target)) return; // reading the label or the credit, reaching for a link
     if (shown && Math.hypot(e.clientX - shown.x, e.clientY - shown.y) <= SLACK) return;
     if (shown || root.classList.contains("is-busy")) hide();
-    clearTimeout(timer);
-    timer = setTimeout(() => point(last.x, last.y), STILL);
   };
   const onDown = (e) => {
     if (leaving || exitBtn.contains(e.target)) return;
     if (intro) return intro.skip(); // a click or a tap skips the opening
-    if (e.pointerType !== "touch" || cite.contains(e.target) || e.target.closest("a")) return;
+    if ((e.pointerType === "mouse" && e.button !== 0) || cite.contains(e.target) || credit.contains(e.target) || e.target.closest("a")) return;
+    last = { x: e.clientX, y: e.clientY };
     hide();
     point(e.clientX, e.clientY);
   };

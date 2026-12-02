@@ -56,7 +56,7 @@ Pages and addresses:
 | `/archive/tarot/` | THE TAROT READER: a candlelit table, a fortune teller in the dark, a guided five-card reading (the "tarot" folder on the Archive desktop) |
 | `/archive/aquarium/` | ASCII AQUARIUM: draw a fish, release it, feed it (taken off the Archive desktop and the sitemap: `hidden` in `js/archive-data.js`; the page still works) |
 | `/archive/music-corner/` | MUSIC CORNER: the albums I play most on Spotify as 3D CD jewel cases (Skewed / Wave / Shelf / Arc); click one to turn it and open it (off the desktop until Spotify is connected) |
-| `/archive/point-art/` | POINT-ART: hold the cursor still and a finger from a painting points at it (the little framed hand on the Archive desktop) |
+| `/archive/point-art/` | POINT-ART: click and a finger from a painting points at the click (the little framed hand on the Archive desktop) |
 
 Old links from the previous site (`/#film`, `/#project/lexus`) and the old `/film/` and
 `/visuals/` pages redirect to the new addresses.
@@ -379,7 +379,7 @@ still and a painting fills the screen, one of its figures pointing right at the 
 fingertip stopping just short of it; move and it's gone. It opens with a mosaic of pointing hands
 (`js/point-art/intro.js`): God's hand from the Creation of Adam, small, in the middle of a white page,
 then square tiles of other pointing hands appear around it until they fill the screen, then go out;
-a click, tap or key skips it. Then a single line in Helvetica Light ("Hold your cursor still" on a
+a click, tap or key skips it. Then a single line in Helvetica Bold ("Click anywhere" on a
 computer, "Tap anywhere" on a phone). The label bottom right, in Montserrat (`assets/fonts/`, SIL
 Open Font License) on a Swiss grid, gives title, painter, date, medium, collection and inventory
 number, with a link to the museum's page (or to the painting's Wikipedia article when there is no
