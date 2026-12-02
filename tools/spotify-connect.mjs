@@ -2,23 +2,48 @@
 //
 //   1. developer.spotify.com/dashboard → Create app. Redirect URI: http://127.0.0.1:8888/callback
 //      (tick "Web API"). Copy the Client ID and Client secret.
-//   2. node tools/spotify-connect.mjs <client id> <client secret>
+//   2. node tools/spotify-connect.mjs    (it asks for the Client ID, then the secret, hidden)
 //   3. Open the link it prints, log in, press Agree.
 //
 // It saves the three keys in .env.spotify (never committed: it is in .gitignore) for
-// `node tools/spotify.mjs`, and prints them for the GitHub repository secrets, so the weekly
-// update (.github/workflows/spotify.yml) can run on its own. The only permission asked is
-// "user-top-read": reading your most played tracks and artists. Nothing is ever posted.
+// `node tools/spotify.mjs`. It never prints the secret or the refresh token: the GitHub
+// repository secrets for the weekly update (.github/workflows/spotify.yml) are copied from
+// .env.spotify (see the README). Run it in a plain terminal, not inside an AI chat session.
+// The only permission asked is "user-top-read": reading your most played tracks and artists.
+// Nothing is ever posted.
 import { createServer } from "node:http";
+import { createInterface } from "node:readline";
 import { randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const [id = process.env.SPOTIFY_CLIENT_ID, secret = process.env.SPOTIFY_CLIENT_SECRET] = process.argv.slice(2);
+// Asks on the terminal; hidden: nothing is echoed (so the secret never shows on screen or in the
+// shell history, as it would as an argument).
+let rl = null;
+function ask(question, hidden = false) {
+  if (!rl) {
+    rl = createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY });
+    rl.on("close", () => (rl.closed = true));
+    rl.on("SIGINT", () => process.exit(130));
+  }
+  if (rl.closed) return Promise.resolve("");
+  return new Promise((ok) => {
+    rl._writeToOutput = hidden ? (s) => s.includes(question) && rl.output.write(question) : (s) => rl.output.write(s);
+    rl.once("close", () => ok(""));
+    rl.question(question, (answer) => {
+      if (hidden) process.stdout.write("\n");
+      ok(answer.trim());
+    });
+  });
+}
+const args = process.argv.slice(2);
+const id = args[0] || process.env.SPOTIFY_CLIENT_ID || (await ask("Client ID: "));
+const secret = args[1] || process.env.SPOTIFY_CLIENT_SECRET || (await ask("Client secret (hidden): ", true));
+rl?.close();
 if (!id || !secret) {
-  console.error("Usage: node tools/spotify-connect.mjs <client id> <client secret>");
+  console.error("Needs the Client ID and Client secret of your Spotify app (developer.spotify.com/dashboard).");
   process.exit(1);
 }
 const PORT = 8888;
@@ -57,16 +82,16 @@ const server = createServer(async (req, res) => {
   );
   done(true, "Connected", "You can close this tab and go back to the terminal.");
   console.log(`
-Connected. The keys are saved in .env.spotify (not committed).
+Connected. The three keys are saved in .env.spotify (not committed, not shown here).
 
 Now:
   • node tools/spotify.mjs && node tools/build.mjs     fetch your albums now, rebuild the site
-  • For the weekly update, add three repository secrets on GitHub
-    (Settings → Secrets and variables → Actions → New repository secret):
+  • For the weekly update, copy them to GitHub without showing them (needs the gh CLI):
 
-      SPOTIFY_CLIENT_ID       ${id}
-      SPOTIFY_CLIENT_SECRET   (the client secret you used above)
-      SPOTIFY_REFRESH_TOKEN   ${json.refresh_token}
+      set -a; . ./.env.spotify; set +a
+      for k in SPOTIFY_CLIENT_ID SPOTIFY_CLIENT_SECRET SPOTIFY_REFRESH_TOKEN; do printenv $k | gh secret set $k; done
+
+    or add them by hand (Settings → Secrets and variables → Actions), each value from .env.spotify.
 `);
 });
 server.listen(PORT, "127.0.0.1", () => {
