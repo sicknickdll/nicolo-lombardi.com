@@ -10,7 +10,7 @@ import { eyeTracking } from "./eye.js";
 import { isMenuOpen, setNavigator } from "./menu.js";
 import { smoothScroll } from "./smooth.js";
 import { bindReveal } from "./reveal.js";
-import { work, homeMarkup, projectMarkup, projectURL, aboutMarkup, archiveMarkup, collectionMarkup, archiveCollections, archiveExperiences, tarotMarkup, aquariumMarkup, pointArtMarkup, rotationMarkup } from "./views.js";
+import { work, homeMarkup, projectMarkup, projectURL, aboutMarkup, archiveMarkup, collectionMarkup, archiveCollections, archiveExperiences, tarotMarkup, aquariumMarkup, pointArtMarkup } from "./views.js";
 const main = document.querySelector("#main");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 let cleanup = () => {};
@@ -147,21 +147,6 @@ function showPointArt() {
     off();
   };
 }
-// /archive/music-corner/: MUSIC CORNER. Its scripts (three.js included) load only here.
-function showRotation() {
-  main.innerHTML = rotationMarkup();
-  let off = () => {},
-    gone = false;
-  import("./listening/rotation.js")
-    .then((m) => {
-      if (!gone) off = m.mountRotation(main.querySelector(".cdrot"));
-    })
-    .catch(() => main.querySelector(".cdrot")?.classList.add("cd-failed"));
-  cleanup = () => {
-    gone = true;
-    off();
-  };
-}
 function showAbout() {
   main.innerHTML = aboutMarkup();
   const stage = main.querySelector(".about-head");
@@ -196,7 +181,6 @@ function render() {
   else if (path === "/archive/tarot/" || path === "/archive/tarot") showTarot();
   else if (path === "/archive/aquarium/" || path === "/archive/aquarium") showAquarium();
   else if (path === "/archive/point-art/" || path === "/archive/point-art") showPointArt();
-  else if (path === "/archive/music-corner/" || path === "/archive/music-corner") showRotation();
   // its first name, I see u
   else if (path === "/archive/i-see-u/" || path === "/archive/i-see-u") (history.replaceState(null, "", "/archive/point-art/"), showPointArt());
   else if (collection) showCollection(collection[1]);

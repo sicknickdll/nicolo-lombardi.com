@@ -11,8 +11,6 @@
 // Add a scan: put <id>-front.webp, <id>-back.webp and <id>-thumb.webp in the folder (see
 // README), add an item here, run `node tools/build.mjs`.
 // ─────────────────────────────────────────────────────────────────────────────
-import { ALBUMS } from "./listening/albums.js";
-
 const scan = (dir, id) => ({
   front: `/assets/archive/${dir}/${id}-front.webp`,
   back: `/assets/archive/${dir}/${id}-back.webp`,
@@ -45,16 +43,6 @@ export const experiences = [
     blurb:
       "Click anywhere and a finger from the history of painting points right at it. Michelangelo, Leonardo, Caravaggio and more, the most famous paintings first, each with its title, painter and collection.",
     icon: [],
-  },
-  {
-    id: "music-corner",
-    title: "MUSIC CORNER",
-    label: "music-corner",
-    blurb:
-      "What I am listening to: the albums I play most on Spotify, as CD jewel cases in 3D. Stack them, wave them, shelve them; pick one to turn it over and open it.",
-    icon: [],
-    // off the Archive desktop and the sitemap until Spotify is connected (see the README); the page still works
-    hidden: ALBUMS.length === 0,
   },
 ];
 

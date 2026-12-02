@@ -3,7 +3,6 @@
 // Pure string functions: no DOM access here.
 import { projects, workOrder, hero, heroPoster, clients } from "./data.js";
 import { collections, experiences } from "./archive-data.js";
-import { showcase } from "./listening/select.js";
 import { videoGalleryMarkup, imageGalleryMarkup, tickerMarkup, videoSources } from "./galleries.js";
 
 export const esc = (s) =>
@@ -217,12 +216,6 @@ const archiveObject = {
   // Point-art: a small framed painting, a hand; on hover a finger points at you
   "point-art": () =>
     `<span class="dsee" aria-hidden="true"><img src="/assets/archive/point-art/icon.webp" alt="" draggable="false"><img class="dsee-b" src="/assets/archive/point-art/icon-look.webp" alt="" draggable="false"></span>`,
-  // Music Corner: a jewel case with the top album; on hover the disc slides out and turns
-  "music-corner": () => {
-    const a = showcase()[0];
-    const art = a?.thumb ? `<img src="${a.thumb}" alt="" draggable="false">` : "";
-    return `<span class="dcd" aria-hidden="true"><span class="dcd-disc">${art}</span><span class="dcd-case">${art}</span></span>`;
-  },
 };
 // One "Projects" folder, bottom right: it opens a window with every project of the portfolio.
 const projectsFolder = () =>
@@ -332,26 +325,4 @@ export function pointArtMarkup() {
 <p class="is-credit">Credits to <a href="https://pointerpointer.com/" target="_blank" rel="noopener noreferrer">pointerpointer.com</a>, Pluto <a href="https://twitter.com/growpluto" target="_blank" rel="noopener noreferrer">@growpluto</a> on Twitter</p>
 <p class="sr-only is-live" aria-live="polite"></p>
 <noscript><p class="is-noscript">The paintings only turn their heads with JavaScript.</p></noscript></section>`.replace(/\n/g, "");
-}
-
-// /archive/music-corner/: MUSIC CORNER (js/listening/rotation.js). The cases are drawn by the script;
-// this markup holds the controls and, for search engines and screen readers, the albums.
-export function rotationMarkup() {
-  const x = experiences.find((e) => e.id === "music-corner");
-  const albums = showcase();
-  const list = albums.map((a) => `<li>${esc(a.artist)}, ${esc(a.title)}${a.year ? ` (${esc(a.year)})` : ""}</li>`).join("");
-  const layouts = ["Skewed", "Wave", "Shelf", "Arc"]
-    .map((l, i) => `<button type="button" data-layout="${l.toLowerCase()}" aria-pressed="false" aria-keyshortcuts="${i + 1}">${l}</button>`)
-    .join("");
-  return `<section class="cdrot" aria-labelledby="cd-h1"><header class="sr-only"><nav aria-label="Breadcrumb"><a href="/archive/">Archive</a></nav><h1 id="cd-h1">Music Corner</h1><p>${esc(x.blurb)}</p><p>Scroll, drag or use the arrow keys to move through the albums; keys 1 to 4 change the layout. Click an album or press Enter to take it out: drag to turn it, click it or press Enter to open it; click beside it or press Escape to put it back.</p>${list ? `<ol aria-label="Albums">${list}</ol>` : ""}</header>
-<div class="cd-stage" role="application" aria-label="CD cases" tabindex="-1"></div>
-<a class="cd-x" href="/archive/" aria-label="Close, back to the Archive"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></a>
-<div class="cd-head" aria-hidden="true"><p class="cd-name">Music Corner</p></div>
-<p class="cd-note" hidden>Spotify isn’t connected yet: these are blank discs.</p>
-<p class="cd-caption" aria-hidden="true"></p>
-<button type="button" class="cd-now" aria-live="polite"></button>
-<div class="cd-info"><div class="cd-cover"><div class="cd-info-t" aria-live="polite"></div><div class="cd-player" hidden></div></div></div>
-<div class="cd-bar"><nav class="cd-layouts" aria-label="Layout"><span class="cd-pill" aria-hidden="true"></span>${layouts}</nav></div>
-<p class="sr-only cd-live" aria-live="polite"></p>
-<noscript><p class="cd-noscript">The CD player needs JavaScript.</p></noscript></section>`.replace(/\n/g, "");
 }
