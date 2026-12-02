@@ -5240,9 +5240,26 @@ html:has(.pointart) .header {
 }
 
 /* ── /archive/music-corner/: MUSIC CORNER (js/listening/) ─────────────────────────────────
-   CD jewel cases over a liquid gradient in the cover's colours, all type in Helvetica. A pill at
+   CD jewel cases over a liquid gradient in the cover's colours, all type in Mona Sans (the free
+   look-alike of Spotify Mix; SIL Open Font License, assets/fonts), wide for the headlines. A pill at
    the bottom switches the layout (Skewed, Wave, Shelf, Arc); a chosen case comes forward alone, on
    the left of its song, artist and album, and the pill gives way to "Back". */
+@font-face {
+  font-family: "Mona Sans";
+  src: url("/assets/fonts/MonaSans-latin-ext.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Mona Sans";
+  src: url("/assets/fonts/MonaSans-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 html:has(.cdrot),
 html:has(.cdrot) body {
   overflow: hidden;
@@ -5258,7 +5275,7 @@ html:has(.cdrot) .header {
   overflow: hidden;
   background: #000;
   color: #e9e9ea;
-  font: 400 12px/1.4 var(--head);
+  font: 400 12px/1.4 "Mona Sans", var(--head);
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -5314,10 +5331,10 @@ html:has(.cdrot) .header {
 }
 .cd-name {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 850;
+  font-stretch: 125%;
   line-height: 1.15;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
 }
 .cd-note {
   position: absolute;
@@ -5491,10 +5508,11 @@ html:has(.cdrot) .header {
   text-transform: uppercase;
 }
 .cd-song {
-  font-size: clamp(44px, 6.4vw, 108px);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  font-size: clamp(36px, 5vw, 84px);
+  font-weight: 850;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .cd-info .cd-version {
@@ -5576,7 +5594,7 @@ html:has(.cdrot) .header {
     transform: none;
   }
   .cd-song {
-    font-size: clamp(34px, 11vw, 72px);
+    font-size: clamp(28px, 8.5vw, 56px);
   }
   .cd-info .cd-version {
     margin-top: 6px;

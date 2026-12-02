@@ -158,6 +158,7 @@ export function mountRotation(root) {
   async function build(list) {
     const mine = ++buildTicket;
     const imgs = await Promise.all(list.map((a) => loadImage(a.cover)));
+    await document.fonts.load('700 40px "Mona Sans"').catch(() => {}); // the spines are drawn with it
     if (mine !== buildTicket || gone) return;
     for (const c of cases) (scene.remove(c.group), c.dispose());
     cases = list.map((album, i) => {

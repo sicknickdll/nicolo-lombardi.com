@@ -38,7 +38,7 @@ tools/make-tarot-sprites.py the tarot's pixel-art overlays (loading eyes, matchb
 tools/prepare-video.sh   converts a new video into the needed formats
 index.html, about/, work/<id>/   GENERATED pages, don't edit by hand
 film/, visuals/     GENERATED redirects: old addresses forward to the Work list on the landing page
-assets/fonts/        Hanken Grotesk + Geist Mono (free look-alikes of A24's PP Neue Montreal / Mono; swap in the real ones via --sans / --mono in style.css), Caslon + Jost for the Archive
+assets/fonts/        Hanken Grotesk + Geist Mono (free look-alikes of A24's PP Neue Montreal / Mono; swap in the real ones via --sans / --mono in style.css), Caslon + Jost for the Archive, Mona Sans for Music Corner
 assets/             images (.webp), videos (.webm + .mp4 fallback), icons, previews, about/head.glb
 CNAME, .nojekyll    GitHub Pages settings · _headers for Netlify / Cloudflare
 404.html, robots.txt, sitemap.xml
@@ -189,7 +189,7 @@ printed on each disc, artist and title on the spine. The pill at the bottom swit
 (Skewed, Wave, Shelf, Arc; keys 1–4); scroll, drag or the arrow keys move through them (the list
 loops). Behind them, a slow gradient in the colours of the album in focus, at 40 %, that the cursor
 stirs like a liquid. Click a case and it comes forward alone, on the left, with its most played song,
-artist and album set large in Helvetica on the right (portrait screens: above and below): drag to
+artist and album set large in Mona Sans on the right (portrait screens: above and below): drag to
 turn it (the back shows the disc's rainbow side), click it to open the lid (the open case covers the
 text until you close it), Back or Escape puts it back. The page was first called On Rotation:
 `/archive/on-rotation/` forwards here. Its folder on the Archive desktop
