@@ -190,13 +190,14 @@ export const collections = [
         bulge: 0.012,
         ...scan("la-barra", "krispy-kreme"),
       },
-      // Italy. The photos do not say which city, so no location (the viewer shows "Unknown").
+      // Italy, Florence.
       // The two napkins are one-sided photos: their back reuses the front until the reverse is scanned.
       {
         id: "essse-caffe",
         name: "Essse Caffè",
         type: "Sugar Sachet",
         country: "Italy",
+        location: "Florence",
         ratio: 0.8025,
         bulge: 0.045,
         ...scan("la-barra", "essse-caffe"),
@@ -206,6 +207,7 @@ export const collections = [
         name: "illy",
         type: "Sugar Sachet",
         country: "Italy",
+        location: "Florence",
         ratio: 0.8952,
         bulge: 0.045,
         ...scan("la-barra", "illy-white"),
@@ -215,6 +217,7 @@ export const collections = [
         name: "illy",
         type: "Sugar Sachet",
         country: "Italy",
+        location: "Florence",
         ratio: 0.8744,
         bulge: 0.045,
         ...scan("la-barra", "illy-kraft"),
@@ -224,6 +227,7 @@ export const collections = [
         name: "illy",
         type: "Napkin",
         country: "Italy",
+        location: "Florence",
         ratio: 0.7123,
         bulge: 0.012,
         ...scan("la-barra", "illy-napkin"),
@@ -233,6 +237,7 @@ export const collections = [
         name: "Dini Caffè",
         type: "Napkin",
         country: "Italy",
+        location: "Florence",
         ratio: 0.7523,
         bulge: 0.012,
         ...scan("la-barra", "dini-caffe"),
