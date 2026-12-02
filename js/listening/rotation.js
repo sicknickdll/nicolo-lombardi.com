@@ -248,17 +248,15 @@ export function mountRotation(root) {
   function describe(a) {
     const heard = a.now && nowData;
     const [song, version] = splitTitle(heard ? nowData.track : a.played?.[0] || a.title);
-    const kicker = heard ? (nowData.playing ? "Playing now" : `Last played ${ago(nowData.at)}`) : a.played?.length ? "Most played song" : "";
     const kind = { single: "Single", compilation: "Compilation" }[a.type] || "Album";
     const facts = [
       [kind, a.title],
       ["Year", a.year],
-      ["Also on repeat", heard ? "" : a.played?.slice(1).map((t) => splitTitle(t)[0]).join(", ")],
     ]
       .filter(([, v]) => v)
-      .map(([k, v]) => `<div${k === "Also on repeat" ? ' class="cd-also"' : ""}><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
       .join("");
-    return `${kicker ? `<p class="cd-kicker">${esc(kicker)}</p>` : ""}<p class="cd-song">${esc(song)}</p>${version ? `<p class="cd-version">${esc(version)}</p>` : ""}<p class="cd-artist">${esc(a.artist)}</p><dl class="cd-facts">${facts}</dl>${a.url ? `<a class="cd-listen" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>` : ""}`;
+    return `<p class="cd-song">${esc(song)}</p>${version ? `<p class="cd-version">${esc(version)}</p>` : ""}<p class="cd-artist">${esc(a.artist)}</p><dl class="cd-facts">${facts}</dl>${a.url ? `<a class="cd-listen" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>` : ""}`;
   }
   // the headline is as large as it can be without breaking a word or taking over the screen
   function fitSong() {
