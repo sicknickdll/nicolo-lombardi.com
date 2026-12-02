@@ -5460,7 +5460,7 @@ html:has(.cdrot) .header {
   z-index: 2;
   left: max(28px, env(safe-area-inset-left));
   bottom: max(26px, env(safe-area-inset-bottom));
-  max-width: min(300px, 40vw);
+  max-width: min(300px, 86vw);
   opacity: 0;
   transform: translateY(8px);
   pointer-events: none;
@@ -5784,5 +5784,29 @@ html:has(.cdrot) .header {
 @media (max-width: 720px) {
   .cd-now {
     max-width: 150px;
+  }
+}
+/* the Spotify player under a chosen album's caption (js/listening/player.js) */
+.cd-player {
+  width: min(300px, 86vw);
+  height: 80px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.cd-player[hidden] {
+  display: none;
+}
+.cd-player iframe {
+  display: block;
+  width: 100%;
+  height: 80px;
+  border: 0;
+  border-radius: 12px;
+}
+@media (max-width: 720px) {
+  .cd-player {
+    margin: 10px auto 0;
   }
 }

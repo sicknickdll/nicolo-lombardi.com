@@ -4,6 +4,8 @@
 // drag to turn it, click it to open it (the disc turns), Back or Escape puts it back.
 // The albums: js/listening/albums.js (tools/spotify.mjs) and js/listening/picks.js (what is shown).
 // /archive/on-rotation/?pick opens a panel to choose and order them (see picks.js).
+// A chosen case plays its album in Spotify's embedded player (js/listening/player.js); its disc
+// turns slowly, faster while the music plays.
 // The now-playing disc (js/listening/now.js): when NOW_PLAYING is set, one more case stands apart,
 // top right, its disc turning while I listen, with what is playing or what I played last.
 import {
@@ -27,6 +29,7 @@ import { ALBUMS, UPDATED } from "./albums.js";
 import { LAYOUT } from "./picks.js";
 import { showcase } from "./select.js";
 import { nowSource, watchNowPlaying, asAlbum, ago } from "./now.js";
+import { makePlayer, spotifyId } from "./player.js";
 import { navigateTo } from "../menu.js";
 import { esc } from "../views.js";
 
@@ -78,7 +81,8 @@ export function mountRotation(root) {
     pills = root.querySelector(".cd-layouts"),
     back = root.querySelector(".cd-back"),
     caption = root.querySelector(".cd-caption"),
-    info = root.querySelector(".cd-info"),
+    info = root.querySelector(".cd-info-t"),
+    playerHost = root.querySelector(".cd-player"),
     live = root.querySelector(".cd-live"),
     nowLabel = root.querySelector(".cd-now"),
     note = root.querySelector(".cd-note");
@@ -178,6 +182,8 @@ export function mountRotation(root) {
     aspect = 1;
   // the selected case: turned by dragging, with a little inertia
   const turn = { yaw: -0.35, pitch: 0.12, vy: 0, vp: 0 };
+  let player = null,
+    musicPlaying = false;
   const tmpQ = new Quaternion(),
     tmpE = new Euler(),
     tmpV = new Vector3();
@@ -232,6 +238,9 @@ export function mountRotation(root) {
     info.innerHTML = `<p class="cd-artist">${esc(a.artist)}</p><p class="cd-title">${esc(a.title)}</p><p class="cd-meta">${[a.year, a.rank ? `No. ${a.rank} on my Spotify` : ""].filter(Boolean).map(esc).join(" · ")}</p>${extra}${a.url ? `<a class="cd-listen" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>` : ""}`;
     root.classList.add("cd-selected");
     stage.style.cursor = "";
+    const id = spotifyId(a);
+    if (id) (player ||= makePlayer(playerHost, (p) => (musicPlaying = p))).play(id);
+    else player?.stop();
     live.textContent = `${a.artist}, ${a.title}. Drag to turn it, click to open it.`;
     stage.focus({ preventScroll: true });
   }
@@ -240,9 +249,11 @@ export function mountRotation(root) {
     const c = selected;
     c.openTo = 0;
     selected = null;
+    player?.stop();
     const now = performance.now();
     for (const o of all()) o.backAt = o === c ? 0 : now + (reduce ? 0 : 120 + Math.abs(o.i - c.i) * 28);
     root.classList.remove("cd-selected");
+    if (document.activeElement === back) stage.focus({ preventScroll: true }); // the keys keep working
     if (pendingNow) showNow(pendingNow);
     live.textContent = "Back to the albums";
     setCaption();
@@ -456,8 +467,10 @@ export function mountRotation(root) {
       c.open += ((c.openTo || 0) - c.open) * (reduce ? 1 : damp(4, dt));
       c.hinge.rotation.y = -c.open * Math.PI * 0.97;
       c.body.position.x = (W / 2) * c.open; // open, it turns around the middle of lid + tray
-      if (c.isNow && c.playing && !reduce) c.spin -= dt * 1.6; // playing: the disc turns
-      else if (c.open > 0.5 && !reduce) c.spin += dt * 0.6 * (c.open - 0.5) * 2;
+      // the disc turns: slowly once taken out, at playing speed while music plays, easing in and out
+      const speed = reduce ? 0 : c === selected ? (musicPlaying ? 2.2 : 0.45) : c.isNow && c.playing ? 1.6 : 0;
+      c.spinV = (c.spinV || 0) + (speed - (c.spinV || 0)) * damp(speed > (c.spinV || 0) ? 1.5 : 1, dt);
+      c.spin -= c.spinV * dt;
       c.disc.rotation.z = c.spin;
     }
     // the label under the now-playing case
@@ -551,6 +564,7 @@ export function mountRotation(root) {
     closePicker();
     stopNow();
     clearInterval(nowTimer);
+    player?.destroy();
     for (const c of [...all(), ...retired]) c.dispose();
     env.dispose();
     pmrem.dispose();
