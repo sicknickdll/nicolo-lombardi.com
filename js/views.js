@@ -349,6 +349,7 @@ export function rotationMarkup() {
 <div class="cd-head" aria-hidden="true"><p class="cd-name">On Rotation</p><p class="cd-updated">Most played on Spotify</p></div>
 <p class="cd-note" hidden>Spotify isn’t connected yet: these are blank discs.</p>
 <p class="cd-caption" aria-hidden="true"></p>
+<button type="button" class="cd-now" aria-live="polite"></button>
 <div class="cd-info" aria-live="polite"></div>
 <div class="cd-bar"><nav class="cd-layouts" aria-label="Layout"><span class="cd-pill" aria-hidden="true"></span>${layouts}</nav><button type="button" class="cd-back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Back</button></div>
 <p class="sr-only cd-live" aria-live="polite"></p>

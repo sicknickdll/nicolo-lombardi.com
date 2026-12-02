@@ -200,6 +200,8 @@ js/listening/case.js     the jewel case (glass lid, smoky tray, spine, disc with
 tools/spotify-connect.mjs   one-time: connects your Spotify account (gets the keys)
 tools/spotify.mjs           fetches your albums and covers (assets/archive/listening/)
 .github/workflows/spotify.yml   does it every Monday on its own, rebuilds and pushes
+js/listening/now.js         the now-playing disc: asks the Worker, "2 hours ago"
+worker/                     the now-playing Cloudflare Worker (keeps the keys; deploy: npx wrangler deploy)
 ```
 
 Spotify has no "top albums", so the albums are ranked from your top 100 tracks: each track
@@ -224,6 +226,28 @@ see `RANGE` in picks.js).
    Or by hand: *Settings → Secrets and variables → Actions → New repository secret*. Every Monday the action fetches the albums and pushes if they changed; run it
    any time from *Actions → Update On Rotation → Run workflow*.
 
+**Now playing (real time)**: with `NOW_PLAYING` set in `js/listening/picks.js`, one more case
+stands apart, top right. While I listen its disc turns, under it "● Now playing" with the song and
+artist; otherwise it stops and says "Last played · 2 hours ago". It changes on its own (it asks every
+20 s, and again when the song ends); click it to take it out like the others. The answer comes from a
+small Cloudflare Worker (`worker/now-playing.js`), because the site is static and can't keep the
+Spotify keys. Free plan (100,000 requests a day; answers are reused for 12 s). The keys stay in
+Cloudflare as encrypted secrets; what you're playing is public by design (that is the point), and
+a Spotify *Private Session* hides it. Set up, once:
+
+1. The keys need two more read-only permissions ("currently playing", "recently played"): run
+   `node tools/spotify-connect.mjs` again (plain terminal), then update the GitHub secret
+   `SPOTIFY_REFRESH_TOKEN` from the new `.env.spotify` (same `gh secret set` line as above).
+2. A free Cloudflare account (dash.cloudflare.com/sign-up), then in `worker/`:
+   `npx wrangler login`, then
+   `set -a; . ../.env.spotify; set +a; for k in SPOTIFY_CLIENT_ID SPOTIFY_CLIENT_SECRET SPOTIFY_REFRESH_TOKEN; do printenv $k | npx wrangler secret put $k; done`,
+   then `npx wrangler deploy`. It prints the address, `https://on-rotation-now.<you>.workers.dev`.
+3. Put that address in `NOW_PLAYING` (picks.js), `node tools/build.mjs`, commit, push.
+
+Check it: open the address in a browser, it answers with what you're playing. To test the page
+locally against another address: `http://localhost:3000/archive/on-rotation/?now=<address>`.
+`ALLOWED_ORIGINS` in `worker/wrangler.toml` lists the sites allowed to ask.
+
 **Choose what is shown**: open `/archive/on-rotation/?pick` (only you know the address; it
 changes nothing for visitors). Click the albums you want, in order: the cases update as you go.
 Press *Copy for picks.js*, paste the line over `export const PICKS = [];` in
@@ -234,7 +258,7 @@ To showcase an album you haven't played much, put its Spotify link in `EXTRA` an
 
 ## Tests
 
-`npm test` runs the tarot engine tests (`tests/tarot.test.mjs`), the aquarium's and Point-art's
+`npm test` runs the now-playing Worker's tests (`tests/now-playing.test.mjs`, against a fake Spotify), the tarot engine tests (`tests/tarot.test.mjs`), the aquarium's and Point-art's
 (`tests/point-art.test.mjs`: the chosen painting covers the screen and its finger points at the cursor from
 close by, famous paintings win ties, and the collection has a finger almost everywhere on a laptop and a phone), with Node's built-in test runner.
 
