@@ -17,6 +17,8 @@
 //          (6 months), "long" (about a year) or "mix" (all three, recent weighs most).
 //   TYPES  which kinds of releases count: "album", "single" (singles and EPs), "compilation".
 //   LAYOUT the arrangement the page opens with: "skewed", "wave", "shelf" or "arc".
+//   NOW_PLAYING  the address of the now-playing Worker (worker/, see the README), e.g.
+//          "https://on-rotation-now.<you>.workers.dev". Empty: no now-playing disc.
 // ─────────────────────────────────────────────────────────────────────────────
 export const PICKS = [];
 export const HIDE = [];
@@ -25,3 +27,4 @@ export const EXTRA = [];
 export const RANGE = "mix";
 export const TYPES = ["album", "single", "compilation"];
 export const LAYOUT = "skewed";
+export const NOW_PLAYING = "";

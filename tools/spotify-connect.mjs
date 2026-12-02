@@ -9,8 +9,9 @@
 // `node tools/spotify.mjs`. It never prints the secret or the refresh token: the GitHub
 // repository secrets for the weekly update (.github/workflows/spotify.yml) are copied from
 // .env.spotify (see the README). Run it in a plain terminal, not inside an AI chat session.
-// The only permission asked is "user-top-read": reading your most played tracks and artists.
-// Nothing is ever posted.
+// The permissions asked are read-only: "user-top-read" (your most played tracks and artists, for
+// the albums) and "user-read-currently-playing" + "user-read-recently-played" (what is playing now
+// or was last played, for the now-playing disc). Nothing is ever posted or changed.
 import { createServer } from "node:http";
 import { createInterface } from "node:readline";
 import { randomBytes } from "node:crypto";
@@ -50,7 +51,7 @@ const PORT = 8888;
 const REDIRECT = `http://127.0.0.1:${PORT}/callback`;
 const state = randomBytes(12).toString("hex");
 const auth = new URL("https://accounts.spotify.com/authorize");
-auth.search = new URLSearchParams({ client_id: id, response_type: "code", redirect_uri: REDIRECT, scope: "user-top-read", state, show_dialog: "true" });
+auth.search = new URLSearchParams({ client_id: id, response_type: "code", redirect_uri: REDIRECT, scope: "user-top-read user-read-currently-playing user-read-recently-played", state, show_dialog: "true" });
 
 const page = (title, text) =>
   `<!doctype html><meta charset="utf-8"><title>${title}</title><body style="background:#000;color:#ddd;font:15px/1.5 system-ui;display:grid;place-items:center;height:100vh;margin:0"><div style="max-width:30em;text-align:center"><h1 style="font-weight:500;font-size:20px">${title}</h1><p>${text}</p></div>`;

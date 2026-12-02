@@ -4,6 +4,8 @@
 // drag to turn it, click it to open it (the disc turns), Back or Escape puts it back.
 // The albums: js/listening/albums.js (tools/spotify.mjs) and js/listening/picks.js (what is shown).
 // /archive/on-rotation/?pick opens a panel to choose and order them (see picks.js).
+// The now-playing disc (js/listening/now.js): when NOW_PLAYING is set, one more case stands apart,
+// top right, its disc turning while I listen, with what is playing or what I played last.
 import {
   WebGLRenderer,
   Scene,
@@ -24,6 +26,7 @@ import { makeCase, blankCover, W } from "./case.js";
 import { ALBUMS, UPDATED } from "./albums.js";
 import { LAYOUT } from "./picks.js";
 import { showcase } from "./select.js";
+import { nowSource, watchNowPlaying, asAlbum, ago } from "./now.js";
 import { navigateTo } from "../menu.js";
 import { esc } from "../views.js";
 
@@ -77,6 +80,7 @@ export function mountRotation(root) {
     caption = root.querySelector(".cd-caption"),
     info = root.querySelector(".cd-info"),
     live = root.querySelector(".cd-live"),
+    nowLabel = root.querySelector(".cd-now"),
     note = root.querySelector(".cd-note");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pickMode = new URLSearchParams(location.search).has("pick");
@@ -120,10 +124,11 @@ export function mountRotation(root) {
     return list.length ? list : ALBUMS.length ? ALBUMS.slice(0, 12) : DEMO;
   };
   let cases = [];
-  const loadImage = (src) =>
+  const loadImage = (src, cors = false) =>
     new Promise((ok) => {
       if (!src) return ok(null);
       const img = new Image();
+      if (cors) img.crossOrigin = "anonymous";
       img.decoding = "async";
       img.onload = () => ok(img);
       img.onerror = () => ok(null);
@@ -185,6 +190,7 @@ export function mountRotation(root) {
     return loops() ? ((((u + n / 2) % n) + n) % n) - n / 2 : u;
   };
   const target = (c) => place[c.layout](uOf(c), aspect);
+  const all = () => (nowCase ? [...cases, nowCase] : cases);
   const focusIndex = () => {
     const n = cases.length;
     return n ? ((Math.round(scroll) % n) + n) % n : 0;
@@ -220,9 +226,10 @@ export function mountRotation(root) {
     turn.pitch = 0.1;
     turn.vy = turn.vp = 0;
     const now = performance.now();
-    for (const o of cases) o.leaveAt = now + (reduce ? 0 : Math.abs(o.i - c.i) * 28);
+    for (const o of all()) o.leaveAt = now + (reduce ? 0 : Math.abs(o.i - c.i) * 28);
     const a = c.album;
-    info.innerHTML = `<p class="cd-artist">${esc(a.artist)}</p><p class="cd-title">${esc(a.title)}</p><p class="cd-meta">${[a.year, a.rank ? `No. ${a.rank} on my Spotify` : ""].filter(Boolean).map(esc).join(" · ")}</p>${a.played?.length ? `<p class="cd-played">On repeat: ${a.played.map(esc).join(", ")}</p>` : ""}${a.url ? `<a class="cd-listen" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>` : ""}`;
+    const extra = a.now && nowData ? `<p class="cd-played">${nowData.playing ? "Playing now" : `Last played ${esc(ago(nowData.at))}`}: ${esc(nowData.track)}</p>` : a.played?.length ? `<p class="cd-played">On repeat: ${a.played.map(esc).join(", ")}</p>` : "";
+    info.innerHTML = `<p class="cd-artist">${esc(a.artist)}</p><p class="cd-title">${esc(a.title)}</p><p class="cd-meta">${[a.year, a.rank ? `No. ${a.rank} on my Spotify` : ""].filter(Boolean).map(esc).join(" · ")}</p>${extra}${a.url ? `<a class="cd-listen" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>` : ""}`;
     root.classList.add("cd-selected");
     stage.style.cursor = "";
     live.textContent = `${a.artist}, ${a.title}. Drag to turn it, click to open it.`;
@@ -234,8 +241,9 @@ export function mountRotation(root) {
     c.openTo = 0;
     selected = null;
     const now = performance.now();
-    for (const o of cases) o.backAt = o === c ? 0 : now + (reduce ? 0 : 120 + Math.abs(o.i - c.i) * 28);
+    for (const o of all()) o.backAt = o === c ? 0 : now + (reduce ? 0 : 120 + Math.abs(o.i - c.i) * 28);
     root.classList.remove("cd-selected");
+    if (pendingNow) showNow(pendingNow);
     live.textContent = "Back to the albums";
     setCaption();
   }
@@ -248,7 +256,7 @@ export function mountRotation(root) {
     const r = stage.getBoundingClientRect();
     ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const pool = selected ? [selected] : cases.filter((c) => c.group.scale.x > 0.5);
+    const pool = selected ? [selected] : all().filter((c) => c.group.scale.x > 0.3);
     const hit = ray.intersectObjects(
       pool.map((c) => c.hit),
       false,
@@ -368,7 +376,15 @@ export function mountRotation(root) {
     camera.aspect = aspect;
     camera.position.z = aspect < 1 ? 6.4 / Math.max(aspect, 0.45) ** 0.85 : 6.4;
     camera.updateProjectionMatrix();
+    // the now-playing case: top right, in front of the stack
+    const z = 2.4,
+      hh = Math.tan((camera.fov * Math.PI) / 360) * (camera.position.z - z),
+      hw = hh * aspect,
+      sc = aspect < 1 ? 0.5 : Math.min(0.62, 0.42 + hw * 0.05);
+    nowPose.s = sc;
+    nowPose.p = [hw - (W / 2) * sc - Math.min(0.5, hw * 0.12), hh - 0.66 * sc - Math.min(0.42, hh * 0.2), z];
   }
+  const nowPose = { p: [0, 0, 0], r: [0.12, -0.32, 0.03], s: 0.6 };
   const ro = new ResizeObserver(resize);
   ro.observe(stage);
   resize();
@@ -392,7 +408,7 @@ export function mountRotation(root) {
       turn.vy *= Math.exp(-dt * 4);
       turn.vp *= Math.exp(-dt * 4);
     }
-    for (const c of cases) {
+    for (const c of [...all(), ...retired]) {
       if (now < c.bornAt) continue;
       if (c.switchAt && now >= c.switchAt) ((c.layout = layout), (c.switchAt = 0));
       let p, q, s;
@@ -402,6 +418,12 @@ export function mountRotation(root) {
         if (aspect < 1) p.z -= 0.6 + c.open * 1.2;
         q = tmpQ.setFromEuler(tmpE.set(turn.pitch, turn.yaw, 0));
         s = 1;
+      } else if (c.isNow) {
+        // apart from the stack, floating a little
+        const bob = reduce ? 0 : Math.sin(now / 1400) * 0.025;
+        p = tmpV.set(nowPose.p[0], nowPose.p[1] + bob + (c === hovered ? 0.05 : 0), nowPose.p[2]);
+        q = tmpQ.setFromEuler(tmpE.set(nowPose.r[0], nowPose.r[1] + (c === hovered ? 0.15 : 0), nowPose.r[2]));
+        s = c.leaving || (selected && now >= c.leaveAt) || (!selected && c.backAt && now < c.backAt) ? 0.0001 : nowPose.s;
       } else {
         const t = target(c);
         const away = selected && now >= c.leaveAt;
@@ -434,8 +456,20 @@ export function mountRotation(root) {
       c.open += ((c.openTo || 0) - c.open) * (reduce ? 1 : damp(4, dt));
       c.hinge.rotation.y = -c.open * Math.PI * 0.97;
       c.body.position.x = (W / 2) * c.open; // open, it turns around the middle of lid + tray
-      if (c.open > 0.5 && !reduce) c.spin += dt * 0.6 * (c.open - 0.5) * 2;
+      if (c.isNow && c.playing && !reduce) c.spin -= dt * 1.6; // playing: the disc turns
+      else if (c.open > 0.5 && !reduce) c.spin += dt * 0.6 * (c.open - 0.5) * 2;
       c.disc.rotation.z = c.spin;
+    }
+    // the label under the now-playing case
+    if (nowCase && nowLabel) {
+      const g = nowCase.group;
+      tmpV.set(0, -0.66, 0).multiplyScalar(g.scale.x).add(g.position).project(camera);
+      const r = stage.getBoundingClientRect();
+      nowLabel.style.transform = `translate(${Math.round(((tmpV.x + 1) / 2) * r.width)}px, ${Math.round(((1 - tmpV.y) / 2) * r.height) + 10}px) translateX(-50%)`;
+      nowLabel.classList.toggle("on", !selected && g.scale.x > 0.3 && !nowCase.leaving);
+    }
+    for (const c of retired) {
+      if (c.group.scale.x < 0.002) (scene.remove(c.group), c.dispose(), retired.delete(c));
     }
     renderer.render(scene, camera);
   }
@@ -446,6 +480,59 @@ export function mountRotation(root) {
   });
 
   build(chosen());
+
+  // ── the now-playing disc ──
+  let nowCase = null,
+    nowData = null,
+    pendingNow = null,
+    nowTimer = 0;
+  const retired = new Set();
+  const nowBase = nowSource();
+  function averageColor(img) {
+    try {
+      const c = document.createElement("canvas");
+      c.width = c.height = 1;
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0, 1, 1);
+      const [r, gg, b] = g.getImageData(0, 0, 1, 1).data;
+      return "#" + [r, gg, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+    } catch {
+      return "#333333";
+    }
+  }
+  function nowText() {
+    if (!nowData) return;
+    const d = nowData;
+    nowLabel.innerHTML = `<span class="cd-now-k${d.playing ? " live" : ""}">${d.playing ? "Now playing" : `Last played · ${esc(ago(d.at))}`}</span><span class="cd-now-t">${esc(d.track)}</span><span class="cd-now-a">${esc(d.artist)}</span>`;
+    nowLabel.setAttribute("aria-label", d.playing ? `Now playing: ${d.track} by ${d.artist}` : `Last played ${ago(d.at)}: ${d.track} by ${d.artist}`);
+  }
+  async function showNow(d) {
+    if (!d?.album?.id) return;
+    if (selected === nowCase && nowCase) return void (pendingNow = d); // not while it is being looked at
+    pendingNow = null;
+    nowData = d;
+    nowText();
+    if (nowCase && nowCase.album.id === `now-${d.album.id}`) return void (nowCase.playing = d.playing);
+    const album = asAlbum(d, nowBase);
+    const img = await loadImage(album.cover, true);
+    if (gone || nowData !== d) return;
+    album.color = img ? averageColor(img) : "#333333";
+    const c = makeCase(album, img || blankCover(album, 3));
+    Object.assign(c, { album, i: -1, isNow: true, playing: d.playing, lift: 0, open: 0, spin: 0, bornAt: performance.now() });
+    c.group.position.set(nowPose.p[0] + 1.5, nowPose.p[1] + 0.6, nowPose.p[2] - 1);
+    c.group.quaternion.setFromEuler(new Euler(...nowPose.r));
+    c.group.scale.setScalar(0.0001);
+    scene.add(c.group);
+    if (nowCase) ((nowCase.leaving = true), retired.add(nowCase));
+    nowCase = c;
+    root.classList.add("cd-has-now");
+  }
+  let stopNow = () => {};
+  if (nowBase) {
+    stopNow = watchNowPlaying(nowBase, showNow);
+    nowTimer = setInterval(nowText, 30000); // "5 minutes ago" keeps up
+    on(nowLabel, "click", () => nowCase && select(nowCase));
+  }
   if (UPDATED) root.querySelector(".cd-updated").textContent = `Updated ${new Date(UPDATED + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
 
   // ── ?pick: choose and order the albums, then copy the line for js/listening/picks.js ──
@@ -462,7 +549,9 @@ export function mountRotation(root) {
     ro.disconnect();
     offs.forEach((off) => off());
     closePicker();
-    for (const c of cases) c.dispose();
+    stopNow();
+    clearInterval(nowTimer);
+    for (const c of [...all(), ...retired]) c.dispose();
     env.dispose();
     pmrem.dispose();
     renderer.dispose();

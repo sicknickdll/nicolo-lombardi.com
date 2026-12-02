@@ -5699,3 +5699,90 @@ html:has(.cdrot) .header {
 .cd-stage:focus {
   outline: none;
 }
+/* the now-playing disc's label, under its case (placed by js/listening/rotation.js) */
+.cd-now {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  max-width: 220px;
+  padding: 6px 10px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(10, 10, 12, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #e9e9ea;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.cd-now.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cd-now:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 6px;
+}
+.cd-now-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  color: #77777c;
+  font-family: var(--mono, ui-monospace), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cd-now-k.live {
+  color: #9fe3b0;
+}
+.cd-now-k.live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6);
+  animation: cd-pulse 1.6s ease-out infinite;
+}
+@keyframes cd-pulse {
+  70% {
+    box-shadow: 0 0 0 6px rgba(74, 222, 128, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+  }
+}
+.cd-now-t,
+.cd-now-a {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cd-now-t {
+  font-size: 12px;
+  font-weight: 500;
+}
+.cd-now-a {
+  color: #9a9aa0;
+  font-size: 11px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd-now-k.live::before {
+    animation: none;
+  }
+}
+@media (max-width: 720px) {
+  .cd-now {
+    max-width: 150px;
+  }
+}
