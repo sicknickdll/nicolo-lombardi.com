@@ -5243,7 +5243,7 @@ html:has(.pointart) .header {
    CD jewel cases over a liquid gradient in the cover's colours, all type in Mona Sans (the free
    look-alike of Spotify Mix; SIL Open Font License, assets/fonts), wide for the headlines. A pill at
    the bottom switches the layout (Skewed, Wave, Shelf, Arc); a chosen case comes forward alone, on
-   the left of its song, artist and album, and the pill gives way to "Back". */
+   the left of its song, artist and album, and the pill steps aside. */
 @font-face {
   font-family: "Mona Sans";
   src: url("/assets/fonts/MonaSans-latin-ext.woff2") format("woff2");
@@ -5384,8 +5384,7 @@ html:has(.cdrot) .header {
   display: grid;
   transform: translateX(-50%);
 }
-.cd-layouts,
-.cd-back {
+.cd-layouts {
   grid-area: 1 / 1;
   justify-self: center;
   border: 1px solid rgba(255, 255, 255, 0.07);
@@ -5403,8 +5402,7 @@ html:has(.cdrot) .header {
   grid-template-columns: repeat(4, 64px);
   padding: 3px;
 }
-.cd-layouts button,
-.cd-back {
+.cd-layouts button {
   position: relative;
   z-index: 1;
   padding: 6px 0;
@@ -5420,8 +5418,7 @@ html:has(.cdrot) .header {
 .cd-layouts button[aria-pressed="true"] {
   color: #f2f2f3;
 }
-.cd-layouts button:focus-visible,
-.cd-back:focus-visible {
+.cd-layouts button:focus-visible {
   outline: 1px solid rgba(255, 255, 255, 0.6);
   outline-offset: -2px;
   border-radius: 999px;
@@ -5438,35 +5435,10 @@ html:has(.cdrot) .header {
   transform: translateX(calc(var(--at, 0) * 64px));
   transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.2, 1);
 }
-.cd-back {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px 6px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(22, 22, 25, 0.78);
-  color: #e9e9ea;
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-}
-.cd-back svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
 .cdrot.cd-selected .cd-layouts {
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;
-}
-.cdrot.cd-selected .cd-back {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-  transition-delay: 0.15s;
 }
 /* the chosen album, set like a magazine page: right of the case */
 .cd-info {
@@ -5500,13 +5472,6 @@ html:has(.cdrot) .header {
 .cd-info dd {
   margin: 0;
 }
-.cd-facts dt {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
 .cd-song {
   font-size: clamp(36px, 5vw, 84px);
   font-weight: 850;
@@ -5529,21 +5494,13 @@ html:has(.cdrot) .header {
   line-height: 1.05;
   text-transform: uppercase;
 }
-.cd-info .cd-facts {
-  margin-top: 28px;
-  border-top: 1px solid rgba(255, 255, 255, 0.4);
-}
-.cd-facts div {
-  display: grid;
-  grid-template-columns: 11.5em 1fr;
-  gap: 12px;
-  align-items: baseline;
-  padding: 9px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-}
-.cd-facts dd {
-  font-size: 13.5px;
+.cd-info .cd-album {
+  margin-top: 22px;
+  font-size: clamp(14px, 1.2vw, 17px);
   line-height: 1.35;
+}
+.cd-album span {
+  color: rgba(255, 255, 255, 0.6);
 }
 .cd-listen {
   display: inline-block;
@@ -5602,11 +5559,8 @@ html:has(.cdrot) .header {
   .cd-info .cd-artist {
     margin-top: 8px;
   }
-  .cd-info .cd-facts {
-    margin-top: 14px;
-  }
-  .cd-facts div {
-    padding: 6px 0;
+  .cd-info .cd-album {
+    margin-top: 12px;
   }
   .cd-info .cd-listen {
     margin-top: 10px;
@@ -5621,11 +5575,8 @@ html:has(.cdrot) .header {
   .cd-info .cd-artist {
     margin-top: 4px;
   }
-  .cd-info .cd-facts {
-    margin-top: 8px;
-  }
-  .cd-facts div {
-    padding: 4px 0;
+  .cd-info .cd-album {
+    margin-top: 6px;
   }
   .cd-info .cd-listen {
     display: none;

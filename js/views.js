@@ -343,7 +343,7 @@ export function rotationMarkup() {
   const layouts = ["Skewed", "Wave", "Shelf", "Arc"]
     .map((l, i) => `<button type="button" data-layout="${l.toLowerCase()}" aria-pressed="false" aria-keyshortcuts="${i + 1}">${l}</button>`)
     .join("");
-  return `<section class="cdrot" aria-labelledby="cd-h1"><header class="sr-only"><nav aria-label="Breadcrumb"><a href="/archive/">Archive</a></nav><h1 id="cd-h1">Music Corner</h1><p>${esc(x.blurb)}</p><p>Scroll, drag or use the arrow keys to move through the albums; keys 1 to 4 change the layout. Click an album or press Enter to take it out: drag to turn it, click it or press Enter to open it, Escape to put it back.</p>${list ? `<ol aria-label="Albums">${list}</ol>` : ""}</header>
+  return `<section class="cdrot" aria-labelledby="cd-h1"><header class="sr-only"><nav aria-label="Breadcrumb"><a href="/archive/">Archive</a></nav><h1 id="cd-h1">Music Corner</h1><p>${esc(x.blurb)}</p><p>Scroll, drag or use the arrow keys to move through the albums; keys 1 to 4 change the layout. Click an album or press Enter to take it out: drag to turn it, click it or press Enter to open it; click beside it or press Escape to put it back.</p>${list ? `<ol aria-label="Albums">${list}</ol>` : ""}</header>
 <div class="cd-stage" role="application" aria-label="CD cases" tabindex="-1"></div>
 <a class="cd-x" href="/archive/" aria-label="Close, back to the Archive"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></a>
 <div class="cd-head" aria-hidden="true"><p class="cd-name">Music Corner</p></div>
@@ -351,7 +351,7 @@ export function rotationMarkup() {
 <p class="cd-caption" aria-hidden="true"></p>
 <button type="button" class="cd-now" aria-live="polite"></button>
 <div class="cd-info"><div class="cd-cover"><div class="cd-info-t" aria-live="polite"></div><div class="cd-player" hidden></div></div></div>
-<div class="cd-bar"><nav class="cd-layouts" aria-label="Layout"><span class="cd-pill" aria-hidden="true"></span>${layouts}</nav><button type="button" class="cd-back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Back</button></div>
+<div class="cd-bar"><nav class="cd-layouts" aria-label="Layout"><span class="cd-pill" aria-hidden="true"></span>${layouts}</nav></div>
 <p class="sr-only cd-live" aria-live="polite"></p>
 <noscript><p class="cd-noscript">The CD player needs JavaScript.</p></noscript></section>`.replace(/\n/g, "");
 }

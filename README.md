@@ -191,7 +191,7 @@ loops). Behind them, a slow gradient in the colours of the album in focus, at 40
 stirs like a liquid. Click a case and it comes forward alone, on the left, with its most played song,
 artist and album set large in Mona Sans on the right (portrait screens: above and below): drag to
 turn it (the back shows the disc's rainbow side), click it to open the lid (the open case covers the
-text until you close it), Back or Escape puts it back. The page was first called On Rotation:
+text until you close it), a click beside it or Escape puts it back. The page was first called On Rotation:
 `/archive/on-rotation/` forwards here. Its folder on the Archive desktop
 (a jewel case whose disc slides out on hover) only appears once there are albums.
 

@@ -3,7 +3,7 @@
 // scroll, drag or the arrow keys move through them. Click a case and it comes forward alone, on
 // the left, its song, artist and album set large on the right (portrait screens: above and below):
 // drag to turn it, click it to open it (the disc turns, and the open case covers the text until it
-// closes), Back or Escape puts it back.
+// closes), a click beside it or Escape puts it back.
 // The albums: js/listening/albums.js (tools/spotify.mjs) and js/listening/picks.js (what is shown).
 // /archive/music-corner/?pick opens a panel to choose and order them (see picks.js).
 // A chosen case plays its album in Spotify's embedded player (js/listening/player.js); its disc
@@ -82,7 +82,6 @@ const damp = (k, dt) => 1 - Math.exp(-k * dt);
 export function mountRotation(root) {
   const stage = root.querySelector(".cd-stage"),
     pills = root.querySelector(".cd-layouts"),
-    back = root.querySelector(".cd-back"),
     caption = root.querySelector(".cd-caption"),
     info = root.querySelector(".cd-info-t"),
     playerHost = root.querySelector(".cd-player"),
@@ -250,14 +249,9 @@ export function mountRotation(root) {
     const heard = a.now && nowData;
     const [song, version] = splitTitle(heard ? nowData.track : a.played?.[0] || a.title);
     const kind = { single: "Single", compilation: "Compilation" }[a.type] || "Album";
-    const facts = [
-      [kind, a.title],
-      ["Year", a.year],
-    ]
-      .filter(([, v]) => v)
-      .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
-      .join("");
-    return `<p class="cd-song">${esc(song)}</p>${version ? `<p class="cd-version">${esc(version)}</p>` : ""}<p class="cd-artist">${esc(a.artist)}</p><dl class="cd-facts">${facts}</dl>${a.url ? `<a class="cd-listen" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>` : ""}`;
+    const about = [kind, a.year].filter(Boolean).join(", ");
+    const album = a.title ? `<p class="cd-album">${esc(a.title)} <span>(${esc(about)})</span></p>` : "";
+    return `<p class="cd-song">${esc(song)}</p>${version ? `<p class="cd-version">${esc(version)}</p>` : ""}<p class="cd-artist">${esc(a.artist)}</p>${album}${a.url ? `<a class="cd-listen" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>` : ""}`;
   }
   // the headline is as large as it can be without breaking a word or taking over the screen
   function fitSong() {
@@ -322,12 +316,10 @@ export function mountRotation(root) {
     const now = performance.now();
     for (const o of all()) o.backAt = o === c ? 0 : now + (reduce ? 0 : 120 + Math.abs(o.i - c.i) * 28);
     root.classList.remove("cd-selected");
-    if (document.activeElement === back) stage.focus({ preventScroll: true }); // the keys keep working
     if (pendingNow) showNow(pendingNow);
     live.textContent = "Back to the albums";
     setCaption();
   }
-  on(back, "click", deselect);
 
   // ── input ──
   const ray = new Raycaster(),
@@ -575,6 +567,7 @@ export function mountRotation(root) {
     for (const c of retired) {
       if (c.group.scale.x < 0.002) (scene.remove(c.group), c.dispose(), retired.delete(c));
     }
+    liquid.music(musicPlaying);
     liquid.step(dt);
     renderer.render(scene, camera);
     if (selected) coverText();
