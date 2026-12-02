@@ -103,7 +103,7 @@ Edited the music video and in charge of the VFX, shaping the visuals and final l
 <p class="cd-note" hidden>Spotify isn\u2019t connected yet: these are blank discs.</p>
 <p class="cd-caption" aria-hidden="true"></p>
 <button type="button" class="cd-now" aria-live="polite"></button>
-<div class="cd-info" aria-live="polite"></div>
+<div class="cd-info"><div class="cd-info-t" aria-live="polite"></div><div class="cd-player" hidden></div></div>
 <div class="cd-bar"><nav class="cd-layouts" aria-label="Layout"><span class="cd-pill" aria-hidden="true"></span>${l}</nav><button type="button" class="cd-back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Back</button></div>
 <p class="sr-only cd-live" aria-live="polite"></p>
 <noscript><p class="cd-noscript">The CD player needs JavaScript.</p></noscript></section>`.replace(/\n/g,"")}export{j as a,Se as b,qe as c,Ce as d,R as e,i as f,Ne as g,Be as h,je as i,ze as j,He as k,Re as l,Ue as m,Xe as n,Ye as o,Qe as p,Je as q,Ze as r};
