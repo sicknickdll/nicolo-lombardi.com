@@ -1,0 +1,521 @@
+// /archive/on-rotation/: ON ROTATION. The albums I play most on Spotify as CD jewel cases in
+// three.js. Four arrangements (Skewed, Wave, Shelf, Arc: the pill at the bottom, or keys 1–4);
+// scroll, drag or the arrow keys move through them. Click a case and it comes forward alone:
+// drag to turn it, click it to open it (the disc turns), Back or Escape puts it back.
+// The albums: js/listening/albums.js (tools/spotify.mjs) and js/listening/picks.js (what is shown).
+// /archive/on-rotation/?pick opens a panel to choose and order them (see picks.js).
+import {
+  WebGLRenderer,
+  Scene,
+  PerspectiveCamera,
+  PMREMGenerator,
+  RoomEnvironment,
+  Raycaster,
+  Vector2,
+  Vector3,
+  Quaternion,
+  Euler,
+  DirectionalLight,
+  ACESFilmicToneMapping,
+  SRGBColorSpace,
+  Color,
+} from "../vendor/three.js";
+import { makeCase, blankCover, W } from "./case.js";
+import { ALBUMS, UPDATED } from "./albums.js";
+import { LAYOUT } from "./picks.js";
+import { showcase } from "./select.js";
+import { navigateTo } from "../menu.js";
+import { esc } from "../views.js";
+
+const LAYOUTS = ["skewed", "wave", "shelf", "arc"];
+const PICK_KEY = "nl-rotation-picks";
+const DEMO = ["Side A", "Side B", "Mix 01", "Mix 02", "Untitled", "Demo", "Bootleg", "Live", "Rough Cuts", "Tape 7"].map((title, i) => ({
+  id: `demo-${i}`,
+  title,
+  artist: "Blank CD-R",
+  year: "",
+  color: "#8a8a92",
+  cover: "",
+  demo: true,
+}));
+
+// Where case i sits in each arrangement, u = its distance (in cases) from the one in focus.
+// Returns position, rotation (Euler XYZ) and scale. The list loops, so every arrangement is full;
+// VISIBLE is the stretch of u where cases are shown (they shrink away past it).
+const VISIBLE = { skewed: [-2.2, 9], wave: [-5.5, 5.5], shelf: [-9, 9], arc: [-4.2, 4.2] };
+const place = {
+  // a diagonal stack, front lower-left to back upper-right, the spines toward you
+  // (the ones already passed fly out toward you, bottom left)
+  skewed: (u) => {
+    const f = u < 0 ? u * 2.4 : u;
+    return { p: [f * 0.34 - 0.25, f * 0.4 - 0.35, -f * 0.62], r: [-0.08, 0.5, 0.02], s: 1 };
+  },
+  // tilted back and laid down a diagonal like shingles, swaying
+  wave: (u) => {
+    const w = Math.sin(u * 0.62);
+    return { p: [-0.35 + u * 0.24 + w * 0.38, -u * 0.5, -0.5 + Math.cos(u * 0.62) * 0.3], r: [-0.95, 0.28 * Math.sin(u * 0.62 + 1), 0.55 + 0.22 * w], s: 1 };
+  },
+  // standing on edge around you, spines out, like a shelf
+  shelf: (u, aspect) => {
+    const R = 4.2,
+      a = u * (aspect < 1 ? 0.22 : 0.16);
+    return { p: [Math.sin(a) * R, -0.1 - Math.abs(a) * 0.2, 3.5 - Math.cos(a) * R], r: [0, Math.PI / 2 - 0.32 - a * 0.55, 0], s: 1.15 };
+  },
+  // facing you on a big wheel
+  arc: (u) => {
+    const R = 4.4,
+      a = u * 0.3;
+    return { p: [Math.sin(a) * R, Math.cos(a) * R - R + 0.1, -Math.abs(a) * 0.9], r: [0.05, -a * 0.45, -a * 0.9], s: 0.95 };
+  },
+};
+const damp = (k, dt) => 1 - Math.exp(-k * dt);
+
+export function mountRotation(root) {
+  const stage = root.querySelector(".cd-stage"),
+    pills = root.querySelector(".cd-layouts"),
+    back = root.querySelector(".cd-back"),
+    caption = root.querySelector(".cd-caption"),
+    info = root.querySelector(".cd-info"),
+    live = root.querySelector(".cd-live"),
+    note = root.querySelector(".cd-note");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pickMode = new URLSearchParams(location.search).has("pick");
+  const offs = [];
+  const on = (el, type, fn, opt) => (el.addEventListener(type, fn, opt), offs.push(() => el.removeEventListener(type, fn, opt)));
+
+  let renderer;
+  try {
+    renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  } catch {
+    root.classList.add("cd-failed");
+    return () => {};
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = SRGBColorSpace;
+  stage.appendChild(renderer.domElement);
+  const scene = new Scene();
+  scene.background = new Color(0x000000);
+  const pmrem = new PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
+  scene.environment = env;
+  const sun = new DirectionalLight(0xffffff, 1.6);
+  sun.position.set(2, 3, 4);
+  scene.add(sun);
+  const camera = new PerspectiveCamera(32, 1, 0.1, 60);
+  camera.position.set(0, 0, 6.4);
+
+  // ── albums ──
+  const readPicks = () => {
+    try {
+      return JSON.parse(localStorage.getItem(PICK_KEY)) || null;
+    } catch {
+      return null;
+    }
+  };
+  const chosen = () => {
+    const local = pickMode && readPicks();
+    const list = local ? showcase(local) : showcase();
+    return list.length ? list : ALBUMS.length ? ALBUMS.slice(0, 12) : DEMO;
+  };
+  let cases = [];
+  const loadImage = (src) =>
+    new Promise((ok) => {
+      if (!src) return ok(null);
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => ok(img);
+      img.onerror = () => ok(null);
+      img.src = src;
+    });
+  let buildTicket = 0;
+  async function build(list) {
+    const mine = ++buildTicket;
+    await document.fonts?.load('700 40px "Hanken Grotesk"').catch(() => {});
+    const imgs = await Promise.all(list.map((a) => loadImage(a.cover)));
+    if (mine !== buildTicket || gone) return;
+    for (const c of cases) (scene.remove(c.group), c.dispose());
+    cases = list.map((album, i) => {
+      const c = makeCase(album, imgs[i] || blankCover(album, i));
+      c.album = album;
+      c.i = i;
+      c.layout = layout;
+      c.switchAt = 0;
+      c.lift = 0;
+      c.show = 0; // 0 → 1 as it comes in
+      c.open = 0;
+      c.spin = 0;
+      const t = target(c);
+      c.group.position.fromArray(t.p).add(new Vector3(0, -2.5, -3));
+      c.group.quaternion.setFromEuler(new Euler(...t.r));
+      c.group.scale.setScalar(0.001);
+      c.bornAt = performance.now() + (reduce ? 0 : 80 + i * 55);
+      scene.add(c.group);
+      return c;
+    });
+    scroll = Math.min(scroll, list.length - 1);
+    scrollTo = Math.min(scrollTo, list.length - 1);
+    root.classList.add("cd-ready");
+    root.classList.toggle("cd-demo", list[0]?.demo === true);
+    note.hidden = !list[0]?.demo;
+    setCaption();
+  }
+
+  // ── state ──
+  let layout = LAYOUTS.includes(LAYOUT) ? LAYOUT : "skewed",
+    scroll = 0,
+    scrollTo = 0,
+    lastWheel = 0,
+    hovered = null,
+    selected = null,
+    gone = false,
+    aspect = 1;
+  // the selected case: turned by dragging, with a little inertia
+  const turn = { yaw: -0.35, pitch: 0.12, vy: 0, vp: 0 };
+  const tmpQ = new Quaternion(),
+    tmpE = new Euler(),
+    tmpV = new Vector3();
+
+  // u of case c: its distance from the focus, the short way round when the list loops
+  const loops = () => cases.length >= 6;
+  const uOf = (c) => {
+    const n = cases.length,
+      u = c.i - scroll;
+    return loops() ? ((((u + n / 2) % n) + n) % n) - n / 2 : u;
+  };
+  const target = (c) => place[c.layout](uOf(c), aspect);
+  const focusIndex = () => {
+    const n = cases.length;
+    return n ? ((Math.round(scroll) % n) + n) % n : 0;
+  };
+
+  // ── layout pills ──
+  function setLayout(name, focus = false) {
+    if (!LAYOUTS.includes(name)) return;
+    layout = name;
+    const now = performance.now();
+    for (const c of cases) c.switchAt = now + (reduce ? 0 : Math.abs(c.i - scroll) * 45);
+    pills.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layout === name)));
+    pills.style.setProperty("--at", LAYOUTS.indexOf(name));
+    if (focus) pills.querySelector(`[data-layout="${name}"]`)?.focus();
+    live.textContent = `${name[0].toUpperCase() + name.slice(1)} layout`;
+  }
+  pills.querySelectorAll("button").forEach((b) => on(b, "click", () => setLayout(b.dataset.layout)));
+  setLayout(layout);
+
+  // ── caption: the album in focus (or under the cursor) ──
+  function setCaption() {
+    const c = hovered || cases[focusIndex()];
+    const a = c?.album;
+    caption.innerHTML = a ? `<span class="cd-n">${String(c.i + 1).padStart(2, "0")}</span> ${esc(a.artist)} <span class="cd-t">${esc(a.title)}</span>` : "";
+  }
+
+  // ── selecting ──
+  function select(c) {
+    if (!c || selected) return;
+    selected = c;
+    hovered = null;
+    turn.yaw = -0.35;
+    turn.pitch = 0.1;
+    turn.vy = turn.vp = 0;
+    const now = performance.now();
+    for (const o of cases) o.leaveAt = now + (reduce ? 0 : Math.abs(o.i - c.i) * 28);
+    const a = c.album;
+    info.innerHTML = `<p class="cd-artist">${esc(a.artist)}</p><p class="cd-title">${esc(a.title)}</p><p class="cd-meta">${[a.year, a.rank ? `No. ${a.rank} on my Spotify` : ""].filter(Boolean).map(esc).join(" · ")}</p>${a.played?.length ? `<p class="cd-played">On repeat: ${a.played.map(esc).join(", ")}</p>` : ""}${a.url ? `<a class="cd-listen" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>` : ""}`;
+    root.classList.add("cd-selected");
+    stage.style.cursor = "";
+    live.textContent = `${a.artist}, ${a.title}. Drag to turn it, click to open it.`;
+    stage.focus({ preventScroll: true });
+  }
+  function deselect() {
+    if (!selected) return;
+    const c = selected;
+    c.openTo = 0;
+    selected = null;
+    const now = performance.now();
+    for (const o of cases) o.backAt = o === c ? 0 : now + (reduce ? 0 : 120 + Math.abs(o.i - c.i) * 28);
+    root.classList.remove("cd-selected");
+    live.textContent = "Back to the albums";
+    setCaption();
+  }
+  on(back, "click", deselect);
+
+  // ── input ──
+  const ray = new Raycaster(),
+    ndc = new Vector2();
+  const pick = (x, y) => {
+    const r = stage.getBoundingClientRect();
+    ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const pool = selected ? [selected] : cases.filter((c) => c.group.scale.x > 0.5);
+    const hit = ray.intersectObjects(
+      pool.map((c) => c.hit),
+      false,
+    )[0];
+    return hit ? pool.find((c) => c.hit === hit.object) : null;
+  };
+  let down = null;
+  on(stage, "pointerdown", (e) => {
+    if (e.button !== 0) return;
+    down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), moved: false, id: e.pointerId, s: scrollTo };
+    stage.setPointerCapture(e.pointerId);
+  });
+  on(stage, "pointermove", (e) => {
+    if (!down) {
+      if (e.pointerType !== "mouse" || selected) {
+        if (selected) stage.style.cursor = pick(e.clientX, e.clientY) === selected ? "pointer" : "grab";
+        return;
+      }
+      const h = pick(e.clientX, e.clientY);
+      if (h !== hovered) ((hovered = h), setCaption());
+      stage.style.cursor = h ? "pointer" : "grab";
+      return;
+    }
+    const dx = e.clientX - down.lx,
+      dy = e.clientY - down.ly;
+    down.lx = e.clientX;
+    down.ly = e.clientY;
+    if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) {
+      down.moved = true;
+      stage.style.cursor = "grabbing";
+    }
+    if (!down.moved) return;
+    if (selected) {
+      turn.vy = dx * 0.008;
+      turn.vp = dy * 0.006;
+      turn.yaw += turn.vy;
+      turn.pitch = Math.max(-1.2, Math.min(1.2, turn.pitch + turn.vp));
+    } else {
+      // drag along the stack: up and right go forward, whichever way the layout runs
+      const k = layout === "wave" ? -dy * 1 + dx * 0.3 : layout === "shelf" || layout === "arc" ? -dx : -dx - dy;
+      scrollTo = clampScroll(scrollTo + k * 0.0075);
+      lastWheel = performance.now();
+    }
+  });
+  const up = (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const wasClick = !down.moved;
+    down = null;
+    stage.style.cursor = "";
+    if (!wasClick) return;
+    const c = pick(e.clientX, e.clientY);
+    if (selected) {
+      if (c === selected) {
+        selected.openTo = selected.openTo ? 0 : 1;
+        live.textContent = selected.openTo ? "Opened" : "Closed";
+      } else deselect();
+    } else if (c) {
+      // a click on a case far from the focus brings it to the focus first
+      select(c);
+    }
+  };
+  on(stage, "pointerup", up);
+  on(stage, "pointercancel", up);
+  on(stage, "pointerleave", () => !down && hovered && ((hovered = null), setCaption()));
+  const clampScroll = (s) => (loops() ? s : Math.max(0, Math.min(cases.length - 1, s)));
+  on(
+    stage,
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      const px = e.deltaMode === 1 ? d * 16 : d;
+      if (selected) {
+        turn.vy = 0;
+        turn.yaw += px * 0.004;
+        return;
+      }
+      scrollTo = clampScroll(scrollTo + px * 0.0032);
+      lastWheel = performance.now();
+    },
+    { passive: false },
+  );
+  on(window, "keydown", (e) => {
+    if (e.target.closest?.("input, textarea, .cd-picker")) return;
+    if (e.key === "Escape") {
+      if (selected) deselect();
+      else navigateTo("/archive/");
+      return e.preventDefault();
+    }
+    if (selected) {
+      if (e.key === "Enter" || e.key === " ") {
+        if (e.target.closest?.("a, button")) return;
+        selected.openTo = selected.openTo ? 0 : 1;
+        e.preventDefault();
+      } else if (e.key === "ArrowLeft") turn.yaw -= 0.3;
+      else if (e.key === "ArrowRight") turn.yaw += 0.3;
+      else if (e.key === "ArrowUp") turn.pitch = Math.max(-1.2, turn.pitch - 0.25);
+      else if (e.key === "ArrowDown") turn.pitch = Math.min(1.2, turn.pitch + 0.25);
+      return;
+    }
+    if (/^[1-4]$/.test(e.key)) return setLayout(LAYOUTS[e.key - 1]);
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") scrollTo = clampScroll(Math.round(scrollTo) + 1);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") scrollTo = clampScroll(Math.round(scrollTo) - 1);
+    else if ((e.key === "Enter" || e.key === " ") && !e.target.closest?.("a, button")) select(cases[focusIndex()]);
+    else return;
+    e.preventDefault();
+    hovered = null;
+    lastWheel = 0;
+  });
+
+  // ── size ──
+  function resize() {
+    const w = stage.clientWidth || innerWidth,
+      h = stage.clientHeight || innerHeight;
+    aspect = w / h;
+    renderer.setSize(w, h, false);
+    camera.aspect = aspect;
+    camera.position.z = aspect < 1 ? 6.4 / Math.max(aspect, 0.45) ** 0.85 : 6.4;
+    camera.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(stage);
+  resize();
+
+  // ── frame ──
+  let last = performance.now(),
+    raf = 0,
+    lastCaption = -1;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    // snap to the nearest case once the wheel or the drag rests
+    if (!down && now - lastWheel > 180) scrollTo += (Math.round(scrollTo) - scrollTo) * damp(8, dt);
+    scroll += (scrollTo - scroll) * (reduce ? 1 : damp(7, dt));
+    const focus = focusIndex();
+    if (focus !== lastCaption && !selected) ((lastCaption = focus), hovered || setCaption());
+    if (selected && !down) {
+      turn.yaw += turn.vy;
+      turn.pitch = Math.max(-1.2, Math.min(1.2, turn.pitch + turn.vp));
+      turn.vy *= Math.exp(-dt * 4);
+      turn.vp *= Math.exp(-dt * 4);
+    }
+    for (const c of cases) {
+      if (now < c.bornAt) continue;
+      if (c.switchAt && now >= c.switchAt) ((c.layout = layout), (c.switchAt = 0));
+      let p, q, s;
+      if (c === selected) {
+        // forward and alone (open, it backs off a little to fit)
+        p = tmpV.set(0, 0, 2.3 - c.open * 0.5);
+        if (aspect < 1) p.z -= 0.6 + c.open * 1.2;
+        q = tmpQ.setFromEuler(tmpE.set(turn.pitch, turn.yaw, 0));
+        s = 1;
+      } else {
+        const t = target(c);
+        const away = selected && now >= c.leaveAt;
+        const back = !selected && c.backAt && now < c.backAt;
+        p = tmpV.fromArray(t.p);
+        if (c === hovered) p.add(tmpV.clone().set(0, 0.12, 0.08).applyEuler(tmpE.set(...t.r)));
+        q = tmpQ.setFromEuler(tmpE.set(...t.r));
+        s = away || back ? 0.0001 : t.s;
+        // past the visible stretch they shrink away (and wrap round unseen)
+        const u = uOf(c),
+          [lo, hi] = VISIBLE[c.layout],
+          n = cases.length,
+          edge = Math.min(u - lo, hi - u, loops() ? n / 2 - Math.abs(u) : 9);
+        s *= Math.max(0.0001, Math.min(1, edge / 1.1));
+        if (c.lastU !== undefined && Math.abs(u - c.lastU) > n / 2) {
+          // wrapped round: jump straight to the far end instead of flying across
+          c.group.position.copy(p);
+          c.group.quaternion.copy(q);
+          c.group.scale.setScalar(0.0001);
+        }
+        c.lastU = u;
+      }
+      const k = reduce ? 1 : damp(c === selected ? 6 : 5.5, dt);
+      c.group.position.lerp(p, k);
+      c.group.quaternion.slerp(q, k);
+      const sc = c.group.scale.x + (s - c.group.scale.x) * (reduce ? 1 : damp(s < 0.01 ? 9 : 6, dt));
+      c.group.scale.setScalar(Math.max(sc, 0.0001));
+      c.group.visible = sc > 0.002;
+      // the lid swings open; an open disc turns slowly
+      c.open += ((c.openTo || 0) - c.open) * (reduce ? 1 : damp(4, dt));
+      c.hinge.rotation.y = -c.open * Math.PI * 0.97;
+      c.body.position.x = (W / 2) * c.open; // open, it turns around the middle of lid + tray
+      if (c.open > 0.5 && !reduce) c.spin += dt * 0.6 * (c.open - 0.5) * 2;
+      c.disc.rotation.z = c.spin;
+    }
+    renderer.render(scene, camera);
+  }
+  raf = requestAnimationFrame(frame);
+  on(document, "visibilitychange", () => {
+    cancelAnimationFrame(raf);
+    if (!document.hidden) ((last = performance.now()), (raf = requestAnimationFrame(frame)));
+  });
+
+  build(chosen());
+  if (UPDATED) root.querySelector(".cd-updated").textContent = `Updated ${new Date(UPDATED + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+
+  // ── ?pick: choose and order the albums, then copy the line for js/listening/picks.js ──
+  let closePicker = () => {};
+  if (pickMode)
+    closePicker = mountPicker(root, (ids) => {
+      const list = ids && showcase(ids);
+      build(list?.length ? list : chosen());
+    });
+
+  return () => {
+    gone = true;
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    offs.forEach((off) => off());
+    closePicker();
+    for (const c of cases) c.dispose();
+    env.dispose();
+    pmrem.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+  };
+}
+
+function mountPicker(root, rebuild) {
+  const panel = document.createElement("aside");
+  panel.className = "cd-picker";
+  panel.setAttribute("aria-label", "Choose the albums");
+  let picks;
+  try {
+    picks = JSON.parse(localStorage.getItem(PICK_KEY)) || [];
+  } catch {
+    picks = [];
+  }
+  const save = () => {
+    try {
+      if (picks.length) localStorage.setItem(PICK_KEY, JSON.stringify(picks));
+      else localStorage.removeItem(PICK_KEY);
+    } catch {}
+  };
+  function draw() {
+    panel.innerHTML = `<header><p class="cd-pk-h">Choose the albums</p><p class="cd-pk-sub">${ALBUMS.length ? `Click them in the order you want. ${picks.length ? `${picks.length} chosen.` : "None chosen: your top ones are shown."}` : "No albums yet: connect Spotify first (README, “On Rotation”)."}</p></header><ol>${ALBUMS.map((a) => {
+      const n = picks.indexOf(a.id);
+      return `<li><button type="button" data-id="${esc(a.id)}" aria-pressed="${n >= 0}"><span class="cd-pk-n">${n >= 0 ? n + 1 : ""}</span>${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy">` : "<i></i>"}<span class="cd-pk-a"><b>${esc(a.title)}</b>${esc(a.artist)}${a.rank ? ` · #${a.rank}` : ""}</span></button></li>`;
+    }).join("")}</ol><footer><button type="button" data-act="clear">Clear</button><button type="button" data-act="copy" class="cd-pk-go">Copy for picks.js</button></footer>`;
+  }
+  panel.addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.id) {
+      const n = picks.indexOf(b.dataset.id);
+      n >= 0 ? picks.splice(n, 1) : picks.push(b.dataset.id);
+    } else if (b.dataset.act === "clear") picks = [];
+    else if (b.dataset.act === "copy") {
+      const line = `export const PICKS = ${JSON.stringify(picks)};`;
+      try {
+        await navigator.clipboard.writeText(line);
+        b.textContent = "Copied";
+      } catch {
+        prompt("Copy this line into js/listening/picks.js:", line);
+      }
+      setTimeout(() => (b.textContent = "Copy for picks.js"), 1600);
+      return;
+    }
+    save();
+    draw();
+    rebuild(picks.length ? picks : null);
+  });
+  draw();
+  root.appendChild(panel);
+  root.classList.add("cd-picking");
+  return () => panel.remove();
+}
