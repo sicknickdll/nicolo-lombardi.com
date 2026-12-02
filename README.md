@@ -212,13 +212,16 @@ see `RANGE` in picks.js).
    Any name; *Redirect URI*: `http://127.0.0.1:8888/callback`; tick *Web API*; save. Open the
    app's *Settings* and copy the *Client ID* and *Client secret*.
 2. On your computer, in this folder: `npm install`, then
-   `node tools/spotify-connect.mjs <client id> <client secret>`. Open the link it prints, log in,
-   press *Agree*. The keys are saved in `.env.spotify` (never committed).
+   `node tools/spotify-connect.mjs`: it asks for the Client ID, then the secret (hidden as you type).
+   Run it in a plain terminal, not inside an AI chat session. Open the link it prints, log in,
+   press *Agree*. The keys are saved in `.env.spotify` (never committed, never printed).
 3. `node tools/spotify.mjs && node tools/build.mjs`, then commit and push. The page now shows
    your albums and its folder appears on the Archive desktop.
-4. For the weekly update: on GitHub, *Settings → Secrets and variables → Actions → New repository
-   secret*, add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN` (the
-   script prints them). Every Monday the action fetches the albums and pushes if they changed; run it
+4. For the weekly update, copy the three keys from `.env.spotify` to the repository secrets
+   `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN`. With the GitHub CLI,
+   without showing them: `set -a; . ./.env.spotify; set +a`, then
+   `for k in SPOTIFY_CLIENT_ID SPOTIFY_CLIENT_SECRET SPOTIFY_REFRESH_TOKEN; do printenv $k | gh secret set $k; done`.
+   Or by hand: *Settings → Secrets and variables → Actions → New repository secret*. Every Monday the action fetches the albums and pushes if they changed; run it
    any time from *Actions → Update On Rotation → Run workflow*.
 
 **Choose what is shown**: open `/archive/on-rotation/?pick` (only you know the address; it
