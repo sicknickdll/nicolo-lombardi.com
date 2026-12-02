@@ -360,22 +360,22 @@ write(
   pointArtMarkup(),
 );
 
-// On Rotation: the albums I play most on Spotify as CD cases (js/listening/). The page lists the
+// Music Corner: the albums I play most on Spotify as CD cases (js/listening/). The page lists the
 // albums; the cases are drawn by the script.
-const rotation = archiveExperiences.find((x) => x.id === "on-rotation");
+const rotation = archiveExperiences.find((x) => x.id === "music-corner");
 write(
-  "archive/on-rotation",
+  "archive/music-corner",
   head({
-    title: `On Rotation — Archive, ${NAME}`,
+    title: `Music Corner — Archive, ${NAME}`,
     description: rotation.blurb,
-    path: "/archive/on-rotation/",
-    image: existsSync(join(root, "assets/og/on-rotation.jpg")) ? "/assets/og/on-rotation.jpg" : "/assets/og-image.jpg",
-    imageAlt: "On Rotation: CD jewel cases of the albums on repeat",
+    path: "/archive/music-corner/",
+    image: existsSync(join(root, "assets/og/music-corner.jpg")) ? "/assets/og/music-corner.jpg" : "/assets/og-image.jpg",
+    imageAlt: "Music Corner: CD jewel cases of the albums on repeat",
     schema: [
       {
         "@type": "CreativeWork",
-        url: `${SITE}/archive/on-rotation/`,
-        name: "On Rotation",
+        url: `${SITE}/archive/music-corner/`,
+        name: "Music Corner",
         description: rotation.blurb,
         genre: "Interactive experience",
         inLanguage: "en",
@@ -384,12 +384,33 @@ write(
       breadcrumbs([
         [NAME, "/"],
         ["Archive", "/archive/"],
-        ["On Rotation", "/archive/on-rotation/"],
+        ["Music Corner", "/archive/music-corner/"],
       ]),
       person,
     ],
   }),
   rotationMarkup(),
+);
+
+// Music Corner was first called On Rotation: its old address forwards to the new one (?pick too).
+mkdirSync(join(root, "archive", "on-rotation"), { recursive: true });
+writeFileSync(
+  join(root, "archive", "on-rotation", "index.html"),
+  `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>Music Corner — Archive, ${NAME}</title>
+    <link rel="canonical" href="${SITE}/archive/music-corner/" />
+    <script>location.replace("/archive/music-corner/" + location.search);</script>
+    <noscript><meta http-equiv="refresh" content="0; url=/archive/music-corner/" /></noscript>
+  </head>
+  <body>
+    <p><a href="/archive/music-corner/">Music Corner</a></p>
+  </body>
+</html>
+`,
 );
 
 // POINT-ART was first called I see u: its old address forwards to the new one.
@@ -508,7 +529,7 @@ write(
   <h2>Embedded videos</h2>
   <p>Some projects embed videos from YouTube (in its privacy-enhanced "no cookie" mode) and Vimeo (with "do not track" enabled). When you press play, those services may process data according to their own privacy policies.</p>
   <h2>Spotify player</h2>
-  <p>In the Archive's On Rotation, choosing an album opens Spotify's embedded player so it can play. Nothing from Spotify loads before you choose one. Once it loads, Spotify may set cookies and process data according to <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">its privacy policy</a>. If you are logged in to Spotify in your browser, you hear the full songs through your own account.</p>
+  <p>In the Archive's Music Corner, choosing an album opens Spotify's embedded player so it can play. Nothing from Spotify loads before you choose one. Once it loads, Spotify may set cookies and process data according to <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">its privacy policy</a>. If you are logged in to Spotify in your browser, you hear the full songs through your own account.</p>
   <h2>Contacting me</h2>
   <p>If you write to me by e-mail, I use your message only to reply. Ask me at any time to delete it.</p>
   <h2>Your rights</h2>
@@ -524,7 +545,7 @@ const pages = [
   ...archiveCollections.map((c) => [`/archive/${c.id}/`, c.items.map((i) => i.front)]),
   ["/archive/tarot/", CARDS.filter((c) => DECK_IDS.includes(c.id)).map((c) => c.art)],
   ["/archive/point-art/", existsSync(join(root, "assets/og/point-art.jpg")) ? ["/assets/og/point-art.jpg"] : []],
-  ...(rotation.hidden ? [] : [["/archive/on-rotation/", []]]),
+  ...(rotation.hidden ? [] : [["/archive/music-corner/", []]]),
   ["/privacy/", []],
   ...projects.map((p) => [`/work/${p.id}/`, [p.cover, ...projectImages(p)]]),
 ];

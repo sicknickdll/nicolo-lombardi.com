@@ -1,12 +1,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// ON ROTATION: WHICH ALBUMS ARE SHOWN (/archive/on-rotation/). Edit this file by hand.
+// MUSIC CORNER: WHICH ALBUMS ARE SHOWN (/archive/music-corner/). Edit this file by hand.
 //
 // The pool of albums comes from Spotify (js/listening/albums.js, written by
 // `node tools/spotify.mjs`: your most played albums, best first). From that pool:
 //
 //   PICKS  the albums to showcase, in this order (Spotify album ids, as in albums.js).
 //          Leave it empty to show your top COUNT albums automatically.
-//          Easiest way to fill it: open /archive/on-rotation/?pick, click the albums you
+//          Easiest way to fill it: open /archive/music-corner/?pick, click the albums you
 //          want in the order you want them, press "Copy", paste the line here.
 //          A picked album stays even when it drops out of your top (the script keeps it).
 //   HIDE   albums never to show (only used when PICKS is empty).

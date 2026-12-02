@@ -147,7 +147,7 @@ function showPointArt() {
     off();
   };
 }
-// /archive/on-rotation/: ON ROTATION. Its scripts (three.js included) load only here.
+// /archive/music-corner/: MUSIC CORNER. Its scripts (three.js included) load only here.
 function showRotation() {
   main.innerHTML = rotationMarkup();
   let off = () => {},
@@ -196,7 +196,7 @@ function render() {
   else if (path === "/archive/tarot/" || path === "/archive/tarot") showTarot();
   else if (path === "/archive/aquarium/" || path === "/archive/aquarium") showAquarium();
   else if (path === "/archive/point-art/" || path === "/archive/point-art") showPointArt();
-  else if (path === "/archive/on-rotation/" || path === "/archive/on-rotation") showRotation();
+  else if (path === "/archive/music-corner/" || path === "/archive/music-corner") showRotation();
   // its first name, I see u
   else if (path === "/archive/i-see-u/" || path === "/archive/i-see-u") (history.replaceState(null, "", "/archive/point-art/"), showPointArt());
   else if (collection) showCollection(collection[1]);

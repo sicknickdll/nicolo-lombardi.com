@@ -1,4 +1,4 @@
-// The "now playing" disc of On Rotation (/archive/on-rotation/): a Cloudflare Worker that keeps
+// The "now playing" disc of Music Corner (/archive/music-corner/): a Cloudflare Worker that keeps
 // the Spotify keys and tells the page what is playing right now, or, when nothing is, the last
 // thing played and when. The site is static files, so the keys can't live there.
 //

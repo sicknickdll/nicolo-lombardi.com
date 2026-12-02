@@ -47,9 +47,9 @@ export const experiences = [
     icon: [],
   },
   {
-    id: "on-rotation",
-    title: "ON ROTATION",
-    label: "on-rotation",
+    id: "music-corner",
+    title: "MUSIC CORNER",
+    label: "music-corner",
     blurb:
       "What I am listening to: the albums I play most on Spotify, as CD jewel cases in 3D. Stack them, wave them, shelve them; pick one to turn it over and open it.",
     icon: [],

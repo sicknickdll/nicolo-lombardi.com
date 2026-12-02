@@ -217,8 +217,8 @@ const archiveObject = {
   // Point-art: a small framed painting, a hand; on hover a finger points at you
   "point-art": () =>
     `<span class="dsee" aria-hidden="true"><img src="/assets/archive/point-art/icon.webp" alt="" draggable="false"><img class="dsee-b" src="/assets/archive/point-art/icon-look.webp" alt="" draggable="false"></span>`,
-  // On Rotation: a jewel case with the top album; on hover the disc slides out and turns
-  "on-rotation": () => {
+  // Music Corner: a jewel case with the top album; on hover the disc slides out and turns
+  "music-corner": () => {
     const a = showcase()[0];
     const art = a?.thumb ? `<img src="${a.thumb}" alt="" draggable="false">` : "";
     return `<span class="dcd" aria-hidden="true"><span class="dcd-disc">${art}</span><span class="dcd-case">${art}</span></span>`;
@@ -334,23 +334,23 @@ export function pointArtMarkup() {
 <noscript><p class="is-noscript">The paintings only turn their heads with JavaScript.</p></noscript></section>`.replace(/\n/g, "");
 }
 
-// /archive/on-rotation/: ON ROTATION (js/listening/rotation.js). The cases are drawn by the script;
+// /archive/music-corner/: MUSIC CORNER (js/listening/rotation.js). The cases are drawn by the script;
 // this markup holds the controls and, for search engines and screen readers, the albums.
 export function rotationMarkup() {
-  const x = experiences.find((e) => e.id === "on-rotation");
+  const x = experiences.find((e) => e.id === "music-corner");
   const albums = showcase();
   const list = albums.map((a) => `<li>${esc(a.artist)}, ${esc(a.title)}${a.year ? ` (${esc(a.year)})` : ""}</li>`).join("");
   const layouts = ["Skewed", "Wave", "Shelf", "Arc"]
     .map((l, i) => `<button type="button" data-layout="${l.toLowerCase()}" aria-pressed="false" aria-keyshortcuts="${i + 1}">${l}</button>`)
     .join("");
-  return `<section class="cdrot" aria-labelledby="cd-h1"><header class="sr-only"><nav aria-label="Breadcrumb"><a href="/archive/">Archive</a></nav><h1 id="cd-h1">On Rotation</h1><p>${esc(x.blurb)}</p><p>Scroll, drag or use the arrow keys to move through the albums; keys 1 to 4 change the layout. Click an album or press Enter to take it out: drag to turn it, click it or press Enter to open it, Escape to put it back.</p>${list ? `<ol aria-label="Albums">${list}</ol>` : ""}</header>
+  return `<section class="cdrot" aria-labelledby="cd-h1"><header class="sr-only"><nav aria-label="Breadcrumb"><a href="/archive/">Archive</a></nav><h1 id="cd-h1">Music Corner</h1><p>${esc(x.blurb)}</p><p>Scroll, drag or use the arrow keys to move through the albums; keys 1 to 4 change the layout. Click an album or press Enter to take it out: drag to turn it, click it or press Enter to open it, Escape to put it back.</p>${list ? `<ol aria-label="Albums">${list}</ol>` : ""}</header>
 <div class="cd-stage" role="application" aria-label="CD cases" tabindex="-1"></div>
 <a class="cd-x" href="/archive/" aria-label="Close, back to the Archive"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></a>
-<div class="cd-head" aria-hidden="true"><p class="cd-name">On Rotation</p><p class="cd-updated">Most played on Spotify</p></div>
+<div class="cd-head" aria-hidden="true"><p class="cd-name">Music Corner</p></div>
 <p class="cd-note" hidden>Spotify isn’t connected yet: these are blank discs.</p>
 <p class="cd-caption" aria-hidden="true"></p>
 <button type="button" class="cd-now" aria-live="polite"></button>
-<div class="cd-info"><div class="cd-info-t" aria-live="polite"></div><div class="cd-player" hidden></div></div>
+<div class="cd-info"><div class="cd-cover"><div class="cd-info-t" aria-live="polite"></div><div class="cd-player" hidden></div></div></div>
 <div class="cd-bar"><nav class="cd-layouts" aria-label="Layout"><span class="cd-pill" aria-hidden="true"></span>${layouts}</nav><button type="button" class="cd-back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Back</button></div>
 <p class="sr-only cd-live" aria-live="polite"></p>
 <noscript><p class="cd-noscript">The CD player needs JavaScript.</p></noscript></section>`.replace(/\n/g, "");

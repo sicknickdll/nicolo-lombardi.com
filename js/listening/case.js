@@ -1,4 +1,4 @@
-// One CD jewel case for On Rotation: a clear lid hinged on the left, a smoky tray with its hub
+// One CD jewel case for Music Corner: a clear lid hinged on the left, a smoky tray with its hub
 // and corner clips, the spine of the insert (artist and title) behind the hinge, and the disc,
 // printed with the album cover on top and a rainbow data side underneath.
 // Units: the case is W × H × D (a real one is 142 × 125 × 10 mm).
@@ -209,7 +209,7 @@ function spineTexture(album, cover) {
   g.rotate(Math.PI / 2);
   g.fillStyle = light ? "#111" : "#f2f2f2";
   g.textBaseline = "middle";
-  const fam = '"Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const fam = '"Helvetica Neue", Helvetica, Arial, sans-serif';
   g.font = `700 40px ${fam}`;
   const artist = album.artist.toUpperCase();
   g.fillText(artist, 0, 0, c.height * 0.5);
@@ -239,7 +239,7 @@ export function blankCover(album, i) {
   g.textAlign = "center";
   g.font = 'italic 600 44px "Caslon Antique", Georgia, serif';
   g.fillText(album.title, 256, 132, 330);
-  g.font = '400 26px "Hanken Grotesk", Helvetica, sans-serif';
+  g.font = '400 26px "Helvetica Neue", Helvetica, Arial, sans-serif';
   g.fillText(album.artist, 256, 400, 300);
   return c;
 }

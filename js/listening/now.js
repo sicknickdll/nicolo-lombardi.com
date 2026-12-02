@@ -1,4 +1,4 @@
-// The now-playing disc of On Rotation: asks the Worker (worker/now-playing.js, its address is
+// The now-playing disc of Music Corner: asks the Worker (worker/now-playing.js, its address is
 // NOW_PLAYING in js/listening/picks.js) what is playing, every 20 s while the page is visible and
 // again right after the current song ends. On localhost, ?now=<address> points it elsewhere (tests).
 import { NOW_PLAYING } from "./picks.js";

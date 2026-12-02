@@ -1,4 +1,4 @@
-// The Spotify player of On Rotation: when a case is taken out, its album plays in Spotify's own
+// The Spotify player of Music Corner: when a case is taken out, its album plays in Spotify's own
 // embedded player (under the album's caption). Spotify decides what a visitor hears: the full
 // songs if they are logged in to Spotify in that browser, 30-second previews otherwise. Some
 // browsers (Safari on iPhone) only start the sound after a tap on the player itself.

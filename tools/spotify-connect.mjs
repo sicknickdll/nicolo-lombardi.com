@@ -1,4 +1,4 @@
-// One-time: connects On Rotation (/archive/on-rotation/) to your Spotify account.
+// One-time: connects Music Corner (/archive/music-corner/) to your Spotify account.
 //
 //   1. developer.spotify.com/dashboard → Create app. Redirect URI: http://127.0.0.1:8888/callback
 //      (tick "Web API"). Copy the Client ID and Client secret.

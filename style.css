@@ -5239,9 +5239,10 @@ html:has(.pointart) .header {
   opacity: 1;
 }
 
-/* ── /archive/on-rotation/: ON ROTATION (js/listening/) ─────────────────────────────────
-   CD jewel cases on black. A pill at the bottom switches the layout (Skewed, Wave, Shelf, Arc);
-   a chosen case comes forward alone and the pill gives way to "Back". */
+/* ── /archive/music-corner/: MUSIC CORNER (js/listening/) ─────────────────────────────────
+   CD jewel cases over a liquid gradient in the cover's colours, all type in Helvetica. A pill at
+   the bottom switches the layout (Skewed, Wave, Shelf, Arc); a chosen case comes forward alone, on
+   the left of its song, artist and album, and the pill gives way to "Back". */
 html:has(.cdrot),
 html:has(.cdrot) body {
   overflow: hidden;
@@ -5257,23 +5258,10 @@ html:has(.cdrot) .header {
   overflow: hidden;
   background: #000;
   color: #e9e9ea;
-  font: 400 12px/1.4 var(--sans, "Hanken Grotesk"), Helvetica, Arial, sans-serif;
+  font: 400 12px/1.4 var(--head);
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-}
-.cdrot::after {
-  /* a faint cold glow behind a chosen case */
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(40% 45% at 50% 48%, rgba(70, 90, 140, 0.16), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.8s ease;
-}
-.cdrot.cd-selected::after {
-  opacity: 1;
 }
 .cd-stage {
   position: absolute;
@@ -5325,13 +5313,11 @@ html:has(.cdrot) .header {
   pointer-events: none;
 }
 .cd-name {
-  font-weight: 500;
-  font-size: 13px;
-  letter-spacing: 0.01em;
-}
-.cd-updated {
-  color: #77777c;
-  font-size: 11px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
 }
 .cd-note {
   position: absolute;
@@ -5350,25 +5336,25 @@ html:has(.cdrot) .header {
   transform: translateX(-50%);
   max-width: 90vw;
   overflow: hidden;
-  color: #9a9aa0;
-  font-size: 11.5px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
   white-space: nowrap;
   text-overflow: ellipsis;
+  text-shadow: 0 0 6px #000, 0 0 14px #000;
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
-.cd-caption .cd-n {
-  margin-right: 0.6em;
-  color: #5d5d63;
-  font-family: var(--mono, ui-monospace), monospace;
-  font-size: 10px;
-}
 .cd-caption .cd-t {
-  color: #e9e9ea;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 400;
+  text-transform: none;
 }
 .cd-caption .cd-t::before {
   content: "— ";
-  color: #5d5d63;
+  color: rgba(255, 255, 255, 0.4);
 }
 .cdrot.cd-selected .cd-caption {
   opacity: 0;
@@ -5465,53 +5451,107 @@ html:has(.cdrot) .header {
   pointer-events: auto;
   transition-delay: 0.15s;
 }
+/* the chosen album, set like a magazine page: right of the case */
 .cd-info {
   position: absolute;
   z-index: 2;
-  left: max(28px, env(safe-area-inset-left));
-  bottom: max(26px, env(safe-area-inset-bottom));
-  max-width: min(300px, 86vw);
+  top: 50%;
+  right: max(28px, 5vw, env(safe-area-inset-right));
+  left: 53%;
+  max-width: 600px;
+  color: #fff;
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(calc(-50% + 14px));
   pointer-events: none;
   transition:
     opacity 0.4s ease,
-    transform 0.5s ease;
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .cdrot.cd-selected .cd-info {
   opacity: 1;
-  transform: none;
+  transform: translateY(-50%);
+  transition-delay: 0.25s;
+}
+.cdrot.cd-selected .cd-cover {
   pointer-events: auto;
-  transition-delay: 0.3s;
 }
-.cd-artist {
-  color: #9a9aa0;
+.cdrot.cd-selected.cd-opened .cd-cover {
+  pointer-events: none;
 }
-.cd-title {
-  margin: 1px 0 6px;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.2;
+.cd-info p,
+.cd-info dl,
+.cd-info dd {
+  margin: 0;
 }
-.cd-meta,
-.cd-played {
-  color: #6d6d73;
-  font-size: 11px;
+.cd-info .cd-kicker,
+.cd-facts dt {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cd-info .cd-kicker {
+  margin-bottom: 18px;
+}
+.cd-song {
+  font-size: clamp(44px, 6.4vw, 108px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.cd-info .cd-version {
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: clamp(14px, 1.3vw, 19px);
+  font-weight: 300;
+}
+.cd-info .cd-artist {
+  margin-top: 14px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: clamp(20px, 2.4vw, 38px);
+  font-weight: 400;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.cd-info .cd-facts {
+  margin-top: 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.4);
+}
+.cd-facts div {
+  display: grid;
+  grid-template-columns: 11.5em 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.cd-facts dd {
+  font-size: 13.5px;
+  line-height: 1.35;
 }
 .cd-listen {
   display: inline-block;
-  margin-top: 10px;
-  color: #e9e9ea;
-  font-size: 11.5px;
+  margin-top: 16px;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
 }
 .cd-listen:hover {
   text-decoration-color: #fff;
 }
 .cd-listen::after {
   content: " ↗";
+}
+.cd-player {
+  max-width: 440px;
+  margin-top: 18px;
 }
 .cd-noscript,
 .cdrot.cd-failed .cd-stage::after {
@@ -5527,17 +5567,70 @@ html:has(.cdrot) .header {
 .cdrot.cd-failed .cd-stage::after {
   content: "These CDs need WebGL to spin.";
 }
-@media (max-width: 720px) {
+/* portrait screens: the case above, the text below (the same breakpoint as rotation.js) */
+@media (max-aspect-ratio: 21/20) {
   .cd-info {
-    left: 50%;
-    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 48px);
-    max-width: 86vw;
-    text-align: center;
-    transform: translate(-50%, 8px);
+    top: auto;
+    right: 22px;
+    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 52px);
+    left: 22px;
+    transform: translateY(14px);
   }
   .cdrot.cd-selected .cd-info {
-    transform: translateX(-50%);
+    transform: none;
   }
+  .cd-info .cd-kicker {
+    margin-bottom: 10px;
+  }
+  .cd-song {
+    font-size: clamp(34px, 11vw, 72px);
+  }
+  .cd-info .cd-version {
+    margin-top: 6px;
+  }
+  .cd-info .cd-artist {
+    margin-top: 8px;
+  }
+  .cd-info .cd-facts {
+    margin-top: 14px;
+  }
+  .cd-facts div {
+    padding: 6px 0;
+  }
+  .cd-facts .cd-also {
+    display: none;
+  }
+  .cd-info .cd-listen {
+    margin-top: 10px;
+  }
+  .cd-player {
+    margin-top: 10px;
+  }
+}
+/* short screens: only what matters */
+@media (max-height: 560px) {
+  .cd-info .cd-kicker {
+    margin-bottom: 6px;
+  }
+  .cd-info .cd-version,
+  .cd-info .cd-artist {
+    margin-top: 4px;
+  }
+  .cd-info .cd-facts {
+    margin-top: 8px;
+  }
+  .cd-facts div {
+    padding: 4px 0;
+  }
+  .cd-facts .cd-also,
+  .cd-info .cd-listen {
+    display: none;
+  }
+  .cd-player {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 720px) {
   .cd-note {
     display: none;
   }
@@ -5608,7 +5701,6 @@ html:has(.cdrot) .header {
 }
 .cd-pk-n {
   color: #fff;
-  font-family: var(--mono, ui-monospace), monospace;
   font-size: 10px;
   text-align: center;
 }
@@ -5746,7 +5838,6 @@ html:has(.cdrot) .header {
   gap: 6px;
   margin-bottom: 2px;
   color: #77777c;
-  font-family: var(--mono, ui-monospace), monospace;
   font-size: 9.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;

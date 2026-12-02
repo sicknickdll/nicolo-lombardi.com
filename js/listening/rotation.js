@@ -1,9 +1,11 @@
-// /archive/on-rotation/: ON ROTATION. The albums I play most on Spotify as CD jewel cases in
-// three.js. Four arrangements (Skewed, Wave, Shelf, Arc: the pill at the bottom, or keys 1–4);
-// scroll, drag or the arrow keys move through them. Click a case and it comes forward alone:
-// drag to turn it, click it to open it (the disc turns), Back or Escape puts it back.
+// /archive/music-corner/: MUSIC CORNER. The albums I play most on Spotify as CD jewel cases in
+// three.js, over a liquid gradient in the cover's colours (js/listening/liquid.js). Four arrangements (Skewed, Wave, Shelf, Arc: the pill at the bottom, or keys 1–4);
+// scroll, drag or the arrow keys move through them. Click a case and it comes forward alone, on
+// the left, its song, artist and album set large on the right (portrait screens: above and below):
+// drag to turn it, click it to open it (the disc turns, and the open case covers the text until it
+// closes), Back or Escape puts it back.
 // The albums: js/listening/albums.js (tools/spotify.mjs) and js/listening/picks.js (what is shown).
-// /archive/on-rotation/?pick opens a panel to choose and order them (see picks.js).
+// /archive/music-corner/?pick opens a panel to choose and order them (see picks.js).
 // A chosen case plays its album in Spotify's embedded player (js/listening/player.js); its disc
 // turns slowly, faster while the music plays.
 // The now-playing disc (js/listening/now.js): when NOW_PLAYING is set, one more case stands apart,
@@ -22,10 +24,11 @@ import {
   DirectionalLight,
   ACESFilmicToneMapping,
   SRGBColorSpace,
-  Color,
 } from "../vendor/three.js";
-import { makeCase, blankCover, W } from "./case.js";
-import { ALBUMS, UPDATED } from "./albums.js";
+import { makeCase, blankCover, W, H, D } from "./case.js";
+import { makeLiquid } from "./liquid.js";
+import { paletteOf, splitTitle } from "./editorial.js";
+import { ALBUMS } from "./albums.js";
 import { LAYOUT } from "./picks.js";
 import { showcase } from "./select.js";
 import { nowSource, watchNowPlaying, asAlbum, ago } from "./now.js";
@@ -83,6 +86,7 @@ export function mountRotation(root) {
     caption = root.querySelector(".cd-caption"),
     info = root.querySelector(".cd-info-t"),
     playerHost = root.querySelector(".cd-player"),
+    cover = root.querySelector(".cd-cover"),
     live = root.querySelector(".cd-live"),
     nowLabel = root.querySelector(".cd-now"),
     note = root.querySelector(".cd-note");
@@ -104,7 +108,6 @@ export function mountRotation(root) {
   renderer.outputColorSpace = SRGBColorSpace;
   stage.appendChild(renderer.domElement);
   const scene = new Scene();
-  scene.background = new Color(0x000000);
   const pmrem = new PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
   scene.environment = env;
@@ -113,6 +116,19 @@ export function mountRotation(root) {
   scene.add(sun);
   const camera = new PerspectiveCamera(32, 1, 0.1, 60);
   camera.position.set(0, 0, 6.4);
+  const liquid = makeLiquid(renderer, reduce);
+  scene.add(liquid.mesh);
+  function coverPalette(img) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 48;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    try {
+      g.drawImage(img, 0, 0, 48, 48);
+      return paletteOf(g.getImageData(0, 0, 48, 48).data);
+    } catch {
+      return paletteOf([]);
+    }
+  }
 
   // ── albums ──
   const readPicks = () => {
@@ -141,13 +157,13 @@ export function mountRotation(root) {
   let buildTicket = 0;
   async function build(list) {
     const mine = ++buildTicket;
-    await document.fonts?.load('700 40px "Hanken Grotesk"').catch(() => {});
     const imgs = await Promise.all(list.map((a) => loadImage(a.cover)));
     if (mine !== buildTicket || gone) return;
     for (const c of cases) (scene.remove(c.group), c.dispose());
     cases = list.map((album, i) => {
       const c = makeCase(album, imgs[i] || blankCover(album, i));
       c.album = album;
+      c.colors = coverPalette(imgs[i] || blankCover(album, i));
       c.i = i;
       c.layout = layout;
       c.switchAt = 0;
@@ -184,6 +200,11 @@ export function mountRotation(root) {
   const turn = { yaw: -0.35, pitch: 0.12, vy: 0, vp: 0 };
   let player = null,
     musicPlaying = false;
+  // where the chosen case sits, closed and open (set by resize), and the colours behind it
+  let wide = true,
+    shown = null;
+  const selPose = { closed: [0, 0, 2.3], open: [0, 0, 1.8], s: 1 },
+    openAt = new Vector3();
   const tmpQ = new Quaternion(),
     tmpE = new Euler(),
     tmpV = new Vector3();
@@ -220,7 +241,54 @@ export function mountRotation(root) {
   function setCaption() {
     const c = hovered || cases[focusIndex()];
     const a = c?.album;
-    caption.innerHTML = a ? `<span class="cd-n">${String(c.i + 1).padStart(2, "0")}</span> ${esc(a.artist)} <span class="cd-t">${esc(a.title)}</span>` : "";
+    caption.innerHTML = a ? `${esc(a.artist)} <span class="cd-t">${esc(a.title)}</span>` : "";
+  }
+
+  // ── the chosen album's text: song, artist, album ──
+  function describe(a) {
+    const heard = a.now && nowData;
+    const [song, version] = splitTitle(heard ? nowData.track : a.played?.[0] || a.title);
+    const kicker = heard ? (nowData.playing ? "Playing now" : `Last played ${ago(nowData.at)}`) : a.played?.length ? "Most played song" : "";
+    const kind = { single: "Single", compilation: "Compilation" }[a.type] || "Album";
+    const facts = [
+      [kind, a.title],
+      ["Year", a.year],
+      ["Also on repeat", heard ? "" : a.played?.slice(1).map((t) => splitTitle(t)[0]).join(", ")],
+    ]
+      .filter(([, v]) => v)
+      .map(([k, v]) => `<div${k === "Also on repeat" ? ' class="cd-also"' : ""}><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
+      .join("");
+    return `${kicker ? `<p class="cd-kicker">${esc(kicker)}</p>` : ""}<p class="cd-song">${esc(song)}</p>${version ? `<p class="cd-version">${esc(version)}</p>` : ""}<p class="cd-artist">${esc(a.artist)}</p><dl class="cd-facts">${facts}</dl>${a.url ? `<a class="cd-listen" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>` : ""}`;
+  }
+  // the headline is as large as it can be without breaking a word or taking over the screen
+  function fitSong() {
+    const el = info.querySelector(".cd-song");
+    if (!el) return;
+    el.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    const tall = stage.clientHeight * (wide ? 0.34 : 0.14);
+    while (size > 22 && (el.scrollWidth > el.clientWidth + 1 || el.offsetHeight > tall)) el.style.fontSize = `${(size -= 2)}px`;
+  }
+  // The opening case covers the text: it is cut away up to the case's edge and fades out, and
+  // comes back as the case closes.
+  function uncover() {
+    cover.style.clipPath = cover.style.opacity = cover.style.visibility = "";
+    root.classList.remove("cd-opened");
+  }
+  function coverText() {
+    const o = selected.open;
+    if (o < 0.01) return void (cover.style.opacity && uncover());
+    const s = stage.getBoundingClientRect(),
+      box = cover.getBoundingClientRect();
+    tmpV.set(wide ? W / 2 : 0, wide ? 0 : -H / 2, D / 2);
+    selected.body.localToWorld(tmpV).project(camera);
+    const cut = wide ? s.left + ((tmpV.x + 1) / 2) * s.width - box.left : s.top + ((1 - tmpV.y) / 2) * s.height - box.top;
+    const px = Math.max(0, Math.round(cut));
+    cover.style.clipPath = wide ? `inset(-40px -40px -40px ${px}px)` : `inset(${px}px -40px -40px -40px)`;
+    const t = Math.min(1, Math.max(0, (o - 0.2) / 0.65));
+    cover.style.opacity = String(1 - t * t * (3 - 2 * t));
+    cover.style.visibility = o > 0.9 ? "hidden" : "";
+    root.classList.toggle("cd-opened", o > 0.08);
   }
 
   // ── selecting ──
@@ -234,9 +302,10 @@ export function mountRotation(root) {
     const now = performance.now();
     for (const o of all()) o.leaveAt = now + (reduce ? 0 : Math.abs(o.i - c.i) * 28);
     const a = c.album;
-    const extra = a.now && nowData ? `<p class="cd-played">${nowData.playing ? "Playing now" : `Last played ${esc(ago(nowData.at))}`}: ${esc(nowData.track)}</p>` : a.played?.length ? `<p class="cd-played">On repeat: ${a.played.map(esc).join(", ")}</p>` : "";
-    info.innerHTML = `<p class="cd-artist">${esc(a.artist)}</p><p class="cd-title">${esc(a.title)}</p><p class="cd-meta">${[a.year, a.rank ? `No. ${a.rank} on my Spotify` : ""].filter(Boolean).map(esc).join(" · ")}</p>${extra}${a.url ? `<a class="cd-listen" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>` : ""}`;
+    uncover();
+    info.innerHTML = describe(a);
     root.classList.add("cd-selected");
+    fitSong();
     stage.style.cursor = "";
     const id = spotifyId(a);
     if (id) (player ||= makePlayer(playerHost, (p) => (musicPlaying = p))).play(id);
@@ -249,6 +318,7 @@ export function mountRotation(root) {
     const c = selected;
     c.openTo = 0;
     selected = null;
+    root.classList.remove("cd-opened"); // covered text stays covered while it fades out
     player?.stop();
     const now = performance.now();
     for (const o of all()) o.backAt = o === c ? 0 : now + (reduce ? 0 : 120 + Math.abs(o.i - c.i) * 28);
@@ -267,6 +337,8 @@ export function mountRotation(root) {
     const r = stage.getBoundingClientRect();
     ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
+    // an open case is also its lid, swung out to the side: a click there closes it
+    if (selected?.open > 0.5 && ray.intersectObject(selected.hinge, true).length) return selected;
     const pool = selected ? [selected] : all().filter((c) => c.group.scale.x > 0.3);
     const hit = ray.intersectObjects(
       pool.map((c) => c.hit),
@@ -332,6 +404,14 @@ export function mountRotation(root) {
   on(stage, "pointerup", up);
   on(stage, "pointercancel", up);
   on(stage, "pointerleave", () => !down && hovered && ((hovered = null), setCaption()));
+  // the cursor stirs the background wherever it is, over the text too
+  const stir = (e) => {
+    const r = stage.getBoundingClientRect();
+    liquid.point((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
+  };
+  on(window, "pointerdown", (e) => (liquid.lift(), stir(e)));
+  on(window, "pointermove", stir);
+  on(document.documentElement, "pointerleave", () => liquid.lift());
   const clampScroll = (s) => (loops() ? s : Math.max(0, Math.min(cases.length - 1, s)));
   on(
     stage,
@@ -387,6 +467,16 @@ export function mountRotation(root) {
     camera.aspect = aspect;
     camera.position.z = aspect < 1 ? 6.4 / Math.max(aspect, 0.45) ** 0.85 : 6.4;
     camera.updateProjectionMatrix();
+    liquid.resize(aspect);
+    // the chosen case: on the left, beside its text; on portrait screens above it (as in style.css)
+    wide = aspect > 1.05;
+    const near = 2.3 - (wide ? 0 : 0.6),
+      vh = Math.tan((camera.fov * Math.PI) / 360) * (camera.position.z - near),
+      vw = vh * aspect;
+    selPose.s = Math.min(1, (vw * (wide ? 0.4 : 0.8)) / (W / 2));
+    selPose.closed = wide ? [-vw * 0.45, 0, near] : [0, vh * 0.42, near];
+    selPose.open = wide ? [vw * 0.12, 0, near - 0.7] : [0, vh * 0.06, near - 1.4];
+    fitSong();
     // the now-playing case: top right, in front of the stack
     const z = 2.4,
       hh = Math.tan((camera.fov * Math.PI) / 360) * (camera.position.z - z),
@@ -419,16 +509,18 @@ export function mountRotation(root) {
       turn.vy *= Math.exp(-dt * 4);
       turn.vp *= Math.exp(-dt * 4);
     }
+    // the background takes the colours of the album chosen, under the cursor, or in focus
+    const lead = selected || hovered || cases[focus];
+    if (lead && lead.colors !== shown) (liquid.setColors(lead.colors, !shown), (shown = lead.colors));
     for (const c of [...all(), ...retired]) {
       if (now < c.bornAt) continue;
       if (c.switchAt && now >= c.switchAt) ((c.layout = layout), (c.switchAt = 0));
       let p, q, s;
       if (c === selected) {
-        // forward and alone (open, it backs off a little to fit)
-        p = tmpV.set(0, 0, 2.3 - c.open * 0.5);
-        if (aspect < 1) p.z -= 0.6 + c.open * 1.2;
+        // forward and alone; opening, it moves over its text (and backs off a little to fit)
+        p = tmpV.fromArray(selPose.closed).lerp(openAt.fromArray(selPose.open), c.open);
         q = tmpQ.setFromEuler(tmpE.set(turn.pitch, turn.yaw, 0));
-        s = 1;
+        s = selPose.s;
       } else if (c.isNow) {
         // apart from the stack, floating a little
         const bob = reduce ? 0 : Math.sin(now / 1400) * 0.025;
@@ -484,7 +576,9 @@ export function mountRotation(root) {
     for (const c of retired) {
       if (c.group.scale.x < 0.002) (scene.remove(c.group), c.dispose(), retired.delete(c));
     }
+    liquid.step(dt);
     renderer.render(scene, camera);
+    if (selected) coverText();
   }
   raf = requestAnimationFrame(frame);
   on(document, "visibilitychange", () => {
@@ -531,7 +625,7 @@ export function mountRotation(root) {
     if (gone || nowData !== d) return;
     album.color = img ? averageColor(img) : "#333333";
     const c = makeCase(album, img || blankCover(album, 3));
-    Object.assign(c, { album, i: -1, isNow: true, playing: d.playing, lift: 0, open: 0, spin: 0, bornAt: performance.now() });
+    Object.assign(c, { colors: coverPalette(img || blankCover(album, 3)), album, i: -1, isNow: true, playing: d.playing, lift: 0, open: 0, spin: 0, bornAt: performance.now() });
     c.group.position.set(nowPose.p[0] + 1.5, nowPose.p[1] + 0.6, nowPose.p[2] - 1);
     c.group.quaternion.setFromEuler(new Euler(...nowPose.r));
     c.group.scale.setScalar(0.0001);
@@ -546,7 +640,6 @@ export function mountRotation(root) {
     nowTimer = setInterval(nowText, 30000); // "5 minutes ago" keeps up
     on(nowLabel, "click", () => nowCase && select(nowCase));
   }
-  if (UPDATED) root.querySelector(".cd-updated").textContent = `Updated ${new Date(UPDATED + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
 
   // ── ?pick: choose and order the albums, then copy the line for js/listening/picks.js ──
   let closePicker = () => {};
@@ -566,6 +659,7 @@ export function mountRotation(root) {
     clearInterval(nowTimer);
     player?.destroy();
     for (const c of [...all(), ...retired]) c.dispose();
+    liquid.dispose();
     env.dispose();
     pmrem.dispose();
     renderer.dispose();
@@ -590,9 +684,9 @@ function mountPicker(root, rebuild) {
     } catch {}
   };
   function draw() {
-    panel.innerHTML = `<header><p class="cd-pk-h">Choose the albums</p><p class="cd-pk-sub">${ALBUMS.length ? `Click them in the order you want. ${picks.length ? `${picks.length} chosen.` : "None chosen: your top ones are shown."}` : "No albums yet: connect Spotify first (README, “On Rotation”)."}</p></header><ol>${ALBUMS.map((a) => {
+    panel.innerHTML = `<header><p class="cd-pk-h">Choose the albums</p><p class="cd-pk-sub">${ALBUMS.length ? `Click them in the order you want. ${picks.length ? `${picks.length} chosen.` : "None chosen: your top ones are shown."}` : "No albums yet: connect Spotify first (README, “Music Corner”)."}</p></header><ol>${ALBUMS.map((a) => {
       const n = picks.indexOf(a.id);
-      return `<li><button type="button" data-id="${esc(a.id)}" aria-pressed="${n >= 0}"><span class="cd-pk-n">${n >= 0 ? n + 1 : ""}</span>${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy">` : "<i></i>"}<span class="cd-pk-a"><b>${esc(a.title)}</b>${esc(a.artist)}${a.rank ? ` · #${a.rank}` : ""}</span></button></li>`;
+      return `<li><button type="button" data-id="${esc(a.id)}" aria-pressed="${n >= 0}"><span class="cd-pk-n">${n >= 0 ? n + 1 : ""}</span>${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy">` : "<i></i>"}<span class="cd-pk-a"><b>${esc(a.title)}</b>${esc(a.artist)}</span></button></li>`;
     }).join("")}</ol><footer><button type="button" data-act="clear">Clear</button><button type="button" data-act="copy" class="cd-pk-go">Copy for picks.js</button></footer>`;
   }
   panel.addEventListener("click", async (e) => {

@@ -1,9 +1,9 @@
-# On Rotation (/archive/on-rotation/): every Monday, fetches the albums I play most on Spotify
+# Music Corner (/archive/music-corner/): every Monday, fetches the albums I play most on Spotify
 # (tools/spotify.mjs), rebuilds the site and pushes, so GitHub Pages republishes it.
 # Needs three repository secrets: SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN
 # (from `node tools/spotify-connect.mjs`, see the README). Without them it does nothing.
-# Run it by hand: Actions → Update On Rotation → Run workflow.
-name: Update On Rotation
+# Run it by hand: Actions → Update Music Corner → Run workflow.
+name: Update Music Corner
 on:
   schedule:
     - cron: "17 6 * * 1"
@@ -51,5 +51,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "On Rotation: this week's albums from Spotify"
+          git commit -m "Music Corner: this week's albums from Spotify"
           git push

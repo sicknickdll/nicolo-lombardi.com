@@ -1,4 +1,4 @@
-# The "now playing" Worker of On Rotation (worker/now-playing.js). Deploy from this folder:
+# The "now playing" Worker of Music Corner (worker/now-playing.js). Deploy from this folder:
 #   npx wrangler deploy
 # Secrets, once (each asks for its value; copy them from ../.env.spotify):
 #   npx wrangler secret put SPOTIFY_CLIENT_ID      (and SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN)

@@ -1,4 +1,4 @@
-// Fetches your most played albums from Spotify for On Rotation (/archive/on-rotation/):
+// Fetches your most played albums from Spotify for Music Corner (/archive/music-corner/):
 //   node tools/spotify.mjs            then   node tools/build.mjs
 //
 // Needs the keys from tools/spotify-connect.mjs, either in .env.spotify or as environment
