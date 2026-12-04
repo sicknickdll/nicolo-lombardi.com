@@ -75,7 +75,7 @@ function split(root) {
   return letters;
 }
 
-function decode(el) {
+export function decode(el) {
   const original = [...el.childNodes].map((n) => n.cloneNode(true));
   const spoken = el.textContent;
   const letters = split(el);
