@@ -41,7 +41,7 @@
 }
 :root {
   --head: "Helvetica Neue", Helvetica, Arial, sans-serif; /* headers: Helvetica Bold, in capitals */
-  --sans: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sans: "Instrument Sans", "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   color-scheme: dark;
   --ink: #fff;
@@ -760,7 +760,7 @@ html.intro .home-tagline {
   letter-spacing: -0.03em;
 }
 .intro-line {
-  font-family: "Instrument Sans", var(--sans);
+  font-family: var(--sans);
   font-weight: 500;
   font-size: clamp(20px, 2.6vw, 36px);
   margin-top: 0.2em !important;
