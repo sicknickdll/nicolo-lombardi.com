@@ -5,6 +5,7 @@
 //   id              short unique name, used in the URL (#project/<id>)
 //   brand / title   shown on the project page (title is hidden if it equals brand)
 //   type            small label under the title (e.g. "TVC", "VFX")
+//   listSub         optional: the line under the name on the landing page (default: the title, or the type)
 //   year, client    shown beside the text (Year / Client / Discipline); client defaults to brand
 //   description     the "About the project" text (use \n\n for a new paragraph)
 //   cover           full-screen image used in the Work scroll on the landing page
@@ -35,7 +36,7 @@ const allProjects = [
     id: "uncommonsense",
     brand: "UNCOMMONSENSE",
     title: "UNCOMMONSENSE",
-    type: "Social Media Content & Fashion",
+    type: "Editorial Social Media Content",
     description:
       "UNCOMMONSENSE is an accessories brand founded by @Ohh.Ginger. For the brand, I create end-to-end AI-native campaigns, developing everything from the initial concept and creative direction to image generation, video production, sound design, and final editing. \n\nThe work blends fashion, surrealism, and contemporary visual culture to build distinctive visual narratives, while maintaining strict consistency across characters, products, materials, and textures to faithfully represent the physical product in highly stylized environments.",
     cover: "/assets/uncommonsense-header.webp",
@@ -104,6 +105,7 @@ const allProjects = [
     brand: "Toyota",
     title: "Ma Toyota est Fantastique",
     type: "Digital Asset",
+    listSub: "Digital Asset",
     description:
       'For Toyota France\'s "Ma Toyota est Fantastique" campaign, I created a photorealistic de-aged portrait of the lead actor alongside the featured vehicle. The asset was printed and used directly on set, with a focus on identity consistency, visual authenticity, and accurate vehicle detailing to seamlessly integrate with the live-action production.\n\nProperty of WPP Production / WPP Holding. Featured here to showcase my contribution as part of the production and creative team.',
     cover: "/assets/toyota-header.webp",
@@ -121,7 +123,8 @@ const allProjects = [
     year: "2025",
     brand: "Lexus",
     title: "Electrified",
-    type: "TVC",
+    type: "AI Commercial",
+    listSub: "AI Commercial",
     description:
       "AI-generated TV commercial created for the Lexus Electrified series. Working alongside filmmakers, 3D artists, and expert photoretouchers, I helped develop a premium visual pipeline that delivered the cinematic quality, vehicle accuracy, and refined aesthetics expected from a Lexus campaign.\n\nProperty of WPP Production / WPP Holding. Featured here to showcase my contribution as part of the production and creative team.",
     cover: "/assets/lexus-header.webp",
@@ -138,7 +141,7 @@ const allProjects = [
     year: "2026",
     brand: "Schweppes",
     title: "Schweppes",
-    type: "AI Film · Advertising",
+    type: "AI Commercial",
     description:
       "A fully AI-generated project for Schweppes. Guided by Clive, the film invites viewers into the iconic Schweppes mansion to celebrate New Year’s Eve in a world where elegance, fantasy, and generative AI come together to create a unique festive experience.\n\nI contributed to the storyboarding and frame generation, and made the final VO and voice design of Clive.\n\nProperty of WPP Production / WPP Holding. Featured here to showcase my contribution as part of the production and creative team.",
     cover: "/assets/schweppes-header.webp",
@@ -156,6 +159,7 @@ const allProjects = [
     brand: "El Águila",
     title: "La hora dorada",
     type: "Virtual Production",
+    listSub: "Virtual Production",
     description:
       "For El Águila's \"La Hora Dorada\" campaign, I designed AI-generated virtual production backgrounds that served as extensions of the physical set. Collaborating closely with both the director and DOP, I crafted environments that aligned with the project's visual language, matching light, composition, and atmosphere to achieve a cohesive final image.\n\nProperty of WPP Production / WPP Holding. Featured here to showcase my contribution as part of the production and creative team.",
     cover: "/assets/elaguila-header.webp",
@@ -209,7 +213,8 @@ const allProjects = [
     year: "2026",
     brand: "Wichita Production",
     title: "Kill the Boy",
-    type: "VFX",
+    type: "Edit & VFX",
+    listSub: "Edit & VFX",
     description:
       "Created the VFX for a Wichita Production music video using a hybrid workflow that combined live-action footage, image inpainting, and video-to-video techniques. Animated and integrated digital assets while maintaining visual consistency and supporting the director’s creative vision.",
     cover: "/assets/wichita-header.webp",
@@ -352,7 +357,8 @@ const allProjects = [
     year: "2026",
     brand: "Wichita Production",
     title: "666",
-    type: "Music Video · Edit & VFX",
+    type: "Edit & VFX",
+    listSub: "Edit & VFX",
     description:
       'Edit and VFX for "666" by Pratzo ft. Sato, a music video produced by Wichita Production.\n\nEdited the music video and in charge of the VFX, shaping the visuals and final look of the film in close collaboration with the Wichita team.',
     cover: "/assets/wichita-666-header.webp",
