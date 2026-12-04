@@ -51,7 +51,7 @@ export function listMarkup(list, label, heading) {
         : m.video
           ? `<video muted loop playsinline preload="none" poster="${m.poster}" aria-hidden="true">${videoSources(m.video)}</video>`
           : `<img src="${m.poster}" alt="" loading="lazy" decoding="async">`;
-      const second = p.title === p.brand ? p.type : p.title;
+      const second = p.listSub || (p.title === p.brand ? p.type : p.title);
       const num = String(i + 1).padStart(2, "0");
       return `<section class="reveal" id="p-${p.id}" data-project="${p.id}" aria-label="${esc(fullName(p))}"><div class="reveal-stage"><span class="reveal-client">${esc(p.brand)}</span><span class="reveal-num" aria-hidden="true">${num}</span><span class="reveal-type">${esc(p.type)}</span><a class="reveal-open" href="${projectURL(p)}" aria-label="Open ${esc(fullName(p))} project"></a><div class="reveal-media">${media}<span class="reveal-shade"></span><span class="reveal-title" aria-hidden="true"><b>${esc(p.brand)}</b><i>${esc(second)}</i></span></div></div></section>`;
     })
