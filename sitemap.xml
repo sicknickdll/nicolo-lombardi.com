@@ -13,6 +13,7 @@
     <image:image><image:loc>https://nicolo-lombardi.com/assets/bionic-awards-banner.webp</image:loc></image:image>
     <image:image><image:loc>https://nicolo-lombardi.com/assets/wichita-header.webp</image:loc></image:image>
     <image:image><image:loc>https://nicolo-lombardi.com/assets/wichita-666-header.webp</image:loc></image:image>
+    <image:image><image:loc>https://nicolo-lombardi.com/assets/marmoturan-header.webp</image:loc></image:image>
     <image:image><image:loc>https://nicolo-lombardi.com/assets/YdNyD17WHUrTAhLwd8H2m4OCiio.webp</image:loc></image:image>
     <image:image><image:loc>https://nicolo-lombardi.com/assets/soapandglory-header.webp</image:loc></image:image>
   </url>
@@ -197,5 +198,10 @@
     <loc>https://nicolo-lombardi.com/work/wichita-666/</loc>
     <lastmod>2026-12-04</lastmod>
     <image:image><image:loc>https://nicolo-lombardi.com/assets/wichita-666-header.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://nicolo-lombardi.com/work/marmoturan/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <image:image><image:loc>https://nicolo-lombardi.com/assets/marmoturan-header.webp</image:loc></image:image>
   </url>
 </urlset>

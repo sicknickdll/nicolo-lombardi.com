@@ -364,6 +364,23 @@ const allProjects = [
     videoThumbnails: ["/assets/wichita-666-film-thumb.webp"],
     videoRatios: [4 / 3],
   },
+  {
+    id: "marmoturan",
+    year: "2026",
+    brand: "MARE DI MARMO/TURAN",
+    title: "MARE DI MARMO/TURAN",
+    client: "Alex Paredes",
+    type: "Experimental · Edit & Music",
+    description:
+      "Shot on Super 8, this experimental fashion film weaves poetry, mythology and the physical texture of marble into a meditation on love, memory and transformation.\n\nDirected by Alex Paredes. Edit and music by me. Selected for Labocine.",
+    cover: "/assets/marmoturan-header.webp",
+    images: [],
+    videos: ["/assets/marmoturan-film.webm"],
+    youtube: null,
+    videoPosters: ["/assets/marmoturan-film-poster.webp"],
+    videoThumbnails: ["/assets/marmoturan-film-thumb.webp"],
+    videoRatios: [16 / 9],
+  },
 ];
 // Projects marked `hidden: true` have no page and are left out everywhere.
 export const projects = allProjects.filter((p) => !p.hidden);
@@ -380,6 +397,7 @@ export const workOrder = [
   "malik-cross",
   "wichita",
   "wichita-666",
+  "marmoturan",
   "melia",
   "soapandglory",
 ];
