@@ -7,12 +7,13 @@
 //     Icons can be dragged; View → Clean up icons puts them back.
 //   · Windows: drag by the title bar, ● closes, – minimises to the taskbar, click to bring forward.
 //   · Menu bar: File / View / Go drop down with an eased motion; on the right "Based in Madrid",
-//     the time in Madrid and the dark / light switch.
+//     the time in Madrid and the dark / light switch (js/theme-toggle.js).
 //   · Taskbar: the "archive" button opens a start menu; each open window has a tab.
 //   · The layout (open windows, positions, icon spots, theme) is kept for the visit in sessionStorage.
 import { navigateTo } from "./menu.js";
 import { esc, projectsWindow } from "./views.js";
 import { mountParticleText } from "./particle-text.js";
+import { mountThemeToggle } from "./theme-toggle.js";
 import { play as playSound, playReversed } from "./sound.js";
 // Going back to the portfolio (anywhere outside /archive/): the boot sound plays in reverse.
 const go = (href) => {
@@ -321,8 +322,10 @@ export function bindDesktop(main) {
       if (menuItems.some((o) => o !== li && isOpen(o))) (closeMenus(), setMenu(li, true));
     });
   });
+  const toggle = mountThemeToggle(desk.querySelector(".theme-toggle"), desk.classList.contains("dark"));
   const setTheme = (dark) => {
     state.dark = desk.classList.toggle("dark", dark);
+    toggle.set(state.dark);
     // the dots take their colour from the page: wait for the colour transition to finish
     setTimeout(particles.recolor, 320);
     save();
@@ -423,6 +426,7 @@ export function bindDesktop(main) {
   return () => {
     offs.forEach((f) => f());
     particles.off();
+    toggle.stop();
     clearInterval(glitchTimer);
     clearTimeout(scrambleTimer);
     clearInterval(clock);
