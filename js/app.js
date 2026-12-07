@@ -6,7 +6,7 @@ import { projects } from "./data.js";
 import { bindGalleries } from "./galleries.js";
 import { bindScramble } from "./scramble.js";
 import { bindPlayers } from "./player.js";
-import { eyeView } from "./eye.js";
+import { eyeTracking } from "./eye.js";
 import { bindSnap } from "./snap.js";
 import { isMenuOpen, setNavigator } from "./menu.js";
 import { smoothScroll } from "./smooth.js";
@@ -22,23 +22,23 @@ function showHome() {
   main.innerHTML = homeMarkup();
   const v = document.querySelector("#entrance-video");
   const root = document.documentElement;
-  // Landing intro: html.intro is set by the inline script in the page head. The video plays under
-  // it (the hair moves) while js/eye.js draws the eye closed over it, then js/intro.js opens it.
+  // Landing intro: html.intro is set by the inline script in the page head. js/intro.js starts the
+  // eye video inside its blink, eye shut, and lets it open.
   const intro = root.classList.contains("intro");
   if (reduce.matches) v.pause();
-  else v.play().catch(() => {});
-  const eye = eyeView(v, { intro });
+  else if (!intro) v.play().catch(() => {});
   if (intro)
     import("./intro.js")
-      .then((m) => m.playIntro(eye))
-      .catch(() => (root.classList.remove("intro"), eye?.release()));
+      .then((m) => m.playIntro(v))
+      .catch(() => (root.classList.remove("intro"), v.play().catch(() => {})));
   const scrollCleanup = bindReveal(main),
-    snapCleanup = bindSnap(main);
+    snapCleanup = bindSnap(main),
+    eyeCleanup = eyeTracking(v);
   cleanup = () => {
     v.pause();
     scrollCleanup();
     snapCleanup();
-    eye?.cleanup();
+    eyeCleanup();
   };
 }
 function showProject(id) {

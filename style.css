@@ -683,20 +683,25 @@ video {
 }
 
 /* Landing intro (js/intro.js): the eye wakes up. `html.intro` is set by the inline script in the
-   page head, so nothing shows before the intro: the open-eye poster and video stay hidden (the
-   video still plays: js/eye.js draws it with the lid closed and fades it in), and so do the text
-   and the header. Their entrance animations wait (paused) and run when the class goes. That
+   page head, so nothing shows before the intro: the eye (poster, video and the gaze canvas) stays
+   hidden until js/intro.js has the video at the shut eye (.home.is-awake), and the text and the
+   header wait too. Their entrance animations wait (paused) and run when the class goes. That
    script also drops the class if the intro hasn't started 5 s later. */
 html.intro,
 html.intro body {
   overflow: hidden;
 }
-html.intro .home video,
-html.intro .home .poster {
-  visibility: hidden;
-}
-html.intro .home .eye-canvas {
+.home.is-awake video,
+.home.is-awake .poster {
   transition: opacity 1.6s ease;
+}
+.home.is-awake .eye-canvas.ready {
+  transition: opacity 1.6s ease;
+}
+html.intro .home:not(.is-awake) video,
+html.intro .home:not(.is-awake) .poster,
+html.intro .home:not(.is-awake) .eye-canvas {
+  opacity: 0;
 }
 html.intro .name-letter,
 html.intro .home-tagline {
@@ -715,14 +720,14 @@ html.intro .down {
   pointer-events: none;
   transition: none;
 }
-/* Dark all round, a soft opening around the eye (which sits a little below the middle of the
+/* Dark all round, a soft opening around the eye (a little right of and below the middle of the
    video); it widens and fades as the eye opens. */
 .intro-vignette {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(ellipse 34% 30% at 50% 53.5%, transparent 0%, rgb(0 0 0 / 0.55) 55%, rgb(0 0 0 / 0.92) 85%, #000 100%);
+  background: radial-gradient(ellipse 40% 34% at 52% 54%, transparent 0%, rgb(0 0 0 / 0.55) 55%, rgb(0 0 0 / 0.92) 85%, #000 100%);
   animation: intro-breathe 3.2s ease-in-out infinite alternate;
   transition:
     opacity 2.4s ease,

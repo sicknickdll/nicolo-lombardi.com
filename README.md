@@ -23,8 +23,8 @@ tools/point-art/         makes the Point-art paintings, their fingers and the op
 tests/              npm test: the tarot rules and reading engine
 js/head.js          About page: 3D head (follows the cursor, rotates on drag / two-finger scroll, reacts to taps)
 js/vendor/three.js  the parts of three.js the head needs   (npm install && npm run vendor:three)
-js/intro.js         landing intro: the eye opens under a vignette, then the text appears
-js/eye.js           landing video: the eyelid (closed for the intro) and the eye following the cursor
+js/intro.js         landing intro: the eye video starts shut under a vignette and opens, then the text appears
+js/eye.js           landing video: the eye follows the cursor (not while it blinks)
 js/snap.js          landing page: scrolling locked to one project at a time, slow eased glides
 js/galleries.js     video and image carousels on project pages
 js/player.js        custom film interface: wheel scrub, bottom progress line, text controls
@@ -105,12 +105,14 @@ from there, not from `js/` and `style.css`), then commit and push, `dist/` inclu
 - **Head reactions** (`js/head.js`): drag or two-finger scroll rotates (too much = dizzy, eyes roll);
   move over the head = smile; tap an eye = hurt; tap the nose 3 times = it grows; tap the mouth =
   pucker; tap elsewhere = boop; press and hold, then pull = stretch (Mario 64); idle 14 s = sleeps.
-- **Landing intro**: the eye wakes up. Black under a vignette, the eye fades in closed (the hair
-  keeps moving), lifts a crack, rests, then slowly opens; then the name, the line and the header
-  appear. Timings are `T` and `CRACK` at the top of `js/intro.js`; the lid's shape is `LID` in
-  `js/eye.js` (measured on the eye video: change it if the video changes). It plays when someone
-  enters the site or reloads the landing page, not when they come back to it from another page;
-  any click, tap or key opens the eye at once, and it never plays with reduced motion turned on.
+- **Landing intro**: the eye wakes up. The eye video (`assets/anime-eye-blink`) blinks once a
+  loop; the intro starts it inside the blink, eye shut, under a vignette, plays it slower while it
+  stays closed and opens, then lets it loop at normal speed while the name, the line and the
+  header appear. The moments of the video and the speeds are `AT` and `RATE` at the top of
+  `js/intro.js` (change `AT` if the video changes; also `BLINK` and the eye's position in
+  `js/eye.js`). It plays when someone enters the site or reloads the landing page, not when they
+  come back to it from another page; any click, tap or key opens the eye at once, and it never
+  plays with reduced motion turned on.
 - **Landing scroll**: locked to one project at a time (`js/snap.js`): each wheel gesture, swipe
   or arrow key glides to the next project, fully grown, and the page ignores input until it
   lands (a swipe near the end of a glide carries on to the next one). Glide lengths are `DURATION` at the top of the file.

@@ -1,100 +1,105 @@
-// Landing intro: the eye wakes up. The page starts black under a heavy vignette; the eye fades in
-// closed while the hair keeps moving (the video plays, js/eye.js draws the lid over it). After a
-// moment the lid lifts a little, rests, then slowly opens all the way while the vignette lets go.
-// Once the eye is open, the name, the line under it, the arrow and the header appear (their
-// entrance animations in style.css wait for `html.intro` to go).
+// Landing intro: the eye wakes up. The eye video (assets/anime-eye-blink) blinks once a loop; the
+// intro starts it inside that blink, with the eye shut. The page is black under a heavy vignette,
+// the closed eye fades in while the hair moves, then it opens, played slower than real time, as
+// the vignette lets go. Once the eye is open the video runs at normal speed and loops on (it
+// blinks again every loop), and the name, the line under it, the arrow and the header appear
+// (their entrance animations in style.css wait for `html.intro` to go).
 // It only runs when the inline script in template.html added `html.intro` (entering the site
 // or reloading the landing page, not coming back to it from another page, and never with
 // reduced motion). Any click, tap or key opens the eye at once.
 
-const easeOutCubic = (t) => 1 - (1 - t) ** 3;
-const easeInOutCubic = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+// Seconds in the video: the eye is shut and still, starts opening, is fully open.
+const AT = { closed: 4.2, opening: 5.45, open: 6.5 };
+// Playback speed while the eye is shut, and while it opens (1 = real time).
+const RATE = { closed: 0.5, opening: 0.5, skip: 1.6 };
+// Still of the shut eye, shown while the video gets to that moment.
+const CLOSED_STILL = "/assets/anime-eye-blink-closed.webp";
+// ms to wait for the video before showing the page anyway (no autoplay, a very slow connection)
+const WAIT = 4000;
 
-// ms: the eye stays closed, lifts a crack, rests, then opens
-const T = { closed: 1900, crack: 700, rest: 450, open: 2300, waitVideo: 4000 };
-// how far the lid lifts in the first, small movement
-const CRACK = 0.16;
-
-export function playIntro(eye) {
+export function playIntro(video) {
   const root = document.documentElement;
   const home = document.querySelector(".home");
-  if (!eye || !home) {
+  if (!video || !home) {
     root.classList.remove("intro");
-    eye?.release();
     return Promise.resolve();
   }
   root.classList.add("intro-playing");
+  const poster = home.querySelector(".poster");
+  if (poster) poster.src = CLOSED_STILL;
   const vignette = document.createElement("div");
   vignette.className = "intro-vignette";
   vignette.setAttribute("aria-hidden", "true");
   home.append(vignette);
 
   let raf = 0,
-    timer = 0,
     ended = false,
+    skipping = false,
     resolve;
   const finished = new Promise((r) => (resolve = r));
+  const waited = setTimeout(() => end(), WAIT);
 
-  // Animates the lid from its current opening to `to`, then calls `next`.
-  let open = 0;
-  const lift = (to, ms, ease, next) => {
-    const from = open,
-      t0 = performance.now();
-    const frame = (now) => {
-      const k = Math.min(1, (now - t0) / ms);
-      eye.setOpen((open = from + (to - from) * ease(k)));
-      if (k < 1) raf = requestAnimationFrame(frame);
-      else next();
-    };
-    raf = requestAnimationFrame(frame);
-  };
-
-  const sequence = () => {
-    if (ended) return;
-    timer = setTimeout(
-      () =>
-        lift(CRACK, T.crack, easeOutCubic, () => {
-          timer = setTimeout(() => {
-            vignette.classList.add("is-open");
-            lift(1, T.open, easeInOutCubic, end);
-          }, T.rest);
-        }),
-      T.closed,
+  const start = () => {
+    video.pause();
+    video.currentTime = AT.closed;
+    video.playbackRate = RATE.closed;
+    video.addEventListener(
+      "seeked",
+      () => {
+        video.play().catch(() => end());
+        // the page is black until the shut eye is really there
+        if (poster && !poster.complete) poster.addEventListener("load", awake, { once: true });
+        else awake();
+      },
+      { once: true },
     );
   };
-  // Start once the closed eye is on screen; if the video can't play (no autoplay, a very slow
-  // connection), don't keep the page waiting: show it as it is.
-  const waited = setTimeout(() => skip(), T.waitVideo);
-  eye.ready.then(() => {
+  const awake = () => {
+    if (ended) return;
     clearTimeout(waited);
-    sequence();
-  });
+    home.classList.add("is-awake");
+    raf = requestAnimationFrame(watch);
+  };
+  if (video.readyState >= 1) start();
+  else video.addEventListener("loadedmetadata", start, { once: true });
+
+  // Follows the video: slows the opening, lets the vignette go, ends when the eye is open.
+  const watch = () => {
+    const t = video.currentTime;
+    if (t >= AT.open || t < AT.closed - 0.5) return end();
+    if (t >= AT.opening) {
+      vignette.classList.add("is-open");
+      if (!skipping) video.playbackRate = RATE.opening;
+    }
+    raf = requestAnimationFrame(watch);
+  };
 
   function end() {
     if (ended) return;
     ended = true;
     cancelAnimationFrame(raf);
-    clearTimeout(timer);
     clearTimeout(waited);
-    eye.setOpen(1);
+    video.playbackRate = 1;
+    if (video.paused) video.play().catch(() => {});
+    if (poster) poster.src = video.poster;
     root.classList.remove("intro", "intro-playing");
+    home.classList.add("is-awake");
     vignette.classList.add("is-open");
     removeEventListener("keydown", skipKey);
     removeEventListener("pointerdown", skip);
     setTimeout(() => {
       vignette.remove();
-      eye.release();
+      home.classList.remove("is-awake");
       resolve();
     }, 2600);
   }
-  // Skipping: the eye opens quickly instead of jumping open.
+  // Skipping: the eye opens quickly instead of waiting.
   function skip() {
-    if (ended) return;
-    cancelAnimationFrame(raf);
-    clearTimeout(timer);
-    clearTimeout(waited);
+    if (ended || skipping) return;
+    skipping = true;
     vignette.classList.add("is-open");
-    lift(1, 450, easeOutCubic, end);
+    if (video.currentTime < AT.opening) video.currentTime = AT.opening;
+    video.playbackRate = RATE.skip;
   }
   const skipKey = (e) => !e.metaKey && !e.ctrlKey && !e.altKey && skip();
   addEventListener("pointerdown", skip);
