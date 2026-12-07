@@ -25,6 +25,7 @@ js/head.js          About page: 3D head (follows the cursor, rotates on drag / t
 js/vendor/three.js  the parts of three.js the head needs   (npm install && npm run vendor:three)
 js/intro.js         landing intro: the eye starts shut under a vignette (drawn in code over the video) and opens, then the text appears
 js/eye.js           landing video: the eye follows the cursor
+js/favicon-eye.js   the eye in the browser tab follows the cursor too (redraws the favicon; not in Safari)
 js/galleries.js     video and image carousels on project pages
 js/player.js        custom film interface: wheel scrub, bottom progress line, text controls
 js/scramble.js      text "decode" effect for the About block of every project page
