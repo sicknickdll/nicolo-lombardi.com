@@ -23,10 +23,19 @@ export const fullName = (p) => (p.title === p.brand ? p.brand : `${p.brand} — 
 
 export function homeMarkup() {
   const name = "NICOLÓ LOMBARDI";
+  // A few letters spin like slot-machine reels before they land (style.css, "Mask up").
+  const SLOTS = [2, 9, 13],
+    REEL = 7,
+    ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const reel = (letter, i) =>
+    Array.from({ length: REEL }, (_, k) => ABC.replace(letter, "")[(i * 7 + k * 11) % 25])
+      .map((c) => `<span>${c}</span>`)
+      .join("");
   const letters = [...name]
-    .map(
-      (letter, i) =>
-        `<span class="name-letter" style="--letter:${i}" aria-hidden="true"><span>${letter === " " ? "&nbsp;" : esc(letter)}</span></span>`,
+    .map((letter, i) =>
+      SLOTS.includes(i)
+        ? `<span class="name-letter is-slot" style="--letter:${i};--reel:${REEL}" aria-hidden="true"><span>${esc(letter)}<span class="name-reel">${reel(letter, i)}</span></span></span>`
+        : `<span class="name-letter" style="--letter:${i}" aria-hidden="true"><span>${letter === " " ? "&nbsp;" : esc(letter)}</span></span>`,
     )
     .join("");
   return `<section class="home" aria-label="Portfolio introduction"><img class="poster" src="${heroPoster}" alt=""><video id="entrance-video" poster="${heroPoster}" autoplay loop muted playsinline preload="auto" aria-hidden="true">${videoSources(hero)}</video><a class="home-entry" href="#work" aria-label="See the work of Nicoló Lombardi"><h1 class="animated-name" aria-label="Nicoló Lombardi">${letters}</h1><p class="home-tagline"><span>AI Production Specialist</span></p><span class="down" aria-hidden="true"></span></a></section>${listMarkup(work, "Selected work")}`;

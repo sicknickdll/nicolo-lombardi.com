@@ -250,6 +250,40 @@ video {
     transform: translateY(120%);
   }
 }
+/* Slot-machine letters: a column of other letters sits above the real one; the whole reel
+   spins up through the letter's box (clipped top and bottom), slows down, overshoots a hair and
+   settles on the right letter. */
+.name-letter.is-slot {
+  clip-path: inset(0 -50% 0 -50%);
+}
+.name-letter.is-slot > span {
+  position: relative;
+  animation: slot-spin 1.5s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation-delay: calc(0.15s + var(--letter) * 0.035s);
+}
+.name-reel {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+}
+.name-reel span {
+  height: 1.2em;
+  line-height: 1.2;
+}
+@keyframes slot-spin {
+  from {
+    transform: translateY(calc((var(--reel) + 1) * 1.2em));
+  }
+  86% {
+    transform: translateY(-0.12em);
+  }
+  to {
+    transform: none;
+  }
+}
 .down {
   position: absolute;
   bottom: 25px;
