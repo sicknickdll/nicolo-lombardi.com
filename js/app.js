@@ -7,6 +7,7 @@ import { bindGalleries } from "./galleries.js";
 import { bindScramble } from "./scramble.js";
 import { bindPlayers } from "./player.js";
 import { eyeTracking } from "./eye.js";
+import { brandLogo } from "./brand-logo.js";
 import { isMenuOpen, setNavigator } from "./menu.js";
 import { smoothScroll } from "./smooth.js";
 import { bindReveal } from "./reveal.js";
@@ -31,11 +32,13 @@ function showHome() {
       .then((m) => m.playIntro(v))
       .catch(() => (root.classList.remove("intro"), v.play().catch(() => {})));
   const scrollCleanup = bindReveal(main),
-    eyeCleanup = eyeTracking(v);
+    eyeCleanup = eyeTracking(v),
+    logoCleanup = brandLogo();
   cleanup = () => {
     v.pause();
     scrollCleanup();
     eyeCleanup();
+    logoCleanup();
   };
 }
 function showProject(id) {

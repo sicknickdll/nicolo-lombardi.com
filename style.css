@@ -628,8 +628,30 @@ video {
     right: 8px;
   }
 }
+/* Landing page: the eye logo (js/brand-logo.js) takes the name's place in the top left corner;
+   hidden over the intro, it forms out of pixels once the projects reach the top. */
+.header.has-logo .brand,
+.header:has(~ #main .home) .brand {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: -12px 0;
+  font-size: 0;
+  text-shadow: none;
+}
+.header:has(~ #main .home) .brand:not(:has(.brand-logo.is-on)) {
+  pointer-events: none;
+}
+.brand-logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+.brand-logo:not(.is-on) {
+  visibility: hidden;
+}
 @media (max-width: 520px) {
-  .header .brand {
+  .header:not(.has-logo) .brand {
     font-size: 12px;
     max-width: 110px;
     line-height: 1.25;

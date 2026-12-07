@@ -26,6 +26,7 @@ js/vendor/three.js  the parts of three.js the head needs   (npm install && npm r
 js/intro.js         landing intro: the eye starts shut under a vignette (drawn in code over the video) and opens, then the text appears
 js/eye.js           landing video: the eye follows the cursor
 js/favicon-eye.js   the eye in the browser tab follows the cursor too (redraws the favicon; not in Safari)
+js/brand-logo.js    landing page: the eye logo top left, forms out of pixels once the projects reach the top; its iris follows the cursor
 js/galleries.js     video and image carousels on project pages
 js/player.js        custom film interface: wheel scrub, bottom progress line, text controls
 js/scramble.js      text "decode" effect for the About block of every project page
