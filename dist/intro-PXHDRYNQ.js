@@ -1,4 +1,4 @@
-var p={x:645,y:388,rx:290,ry:142,tilt:-.06},w={above:260,below:110,meet:.74},i={fadeIn:1400,flutter:3600,open:4700,opened:7200,settle:1600},z=.16,B=4e3,W="attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}",C=`precision highp float;
+var p={x:645,y:388,rx:290,ry:142,tilt:-.06},w={above:260,below:110,meet:.74},i={fadeIn:1e3,flutter:2500,open:3300,opened:5100,settle:1200},z=.16,B=4e3,W="attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}",C=`precision highp float;
 varying vec2 uv;
 uniform sampler2D tex;
 uniform vec2 size;

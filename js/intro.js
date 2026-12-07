@@ -17,7 +17,7 @@ const EYE = { x: 645, y: 388, rx: 290, ry: 142, tilt: -0.06 };
 // where the lids meet (0 = the upper lash line, 1 = the lower one).
 const LID = { above: 260, below: 110, meet: 0.74 };
 // ms from the start: the shut eye fades in, stays shut, flutters, opens, the wind settles.
-const T = { fadeIn: 1400, flutter: 3600, open: 4700, opened: 7200, settle: 1600 };
+const T = { fadeIn: 1000, flutter: 2500, open: 3300, opened: 5100, settle: 1200 };
 // How far the lids part in the first flutter (0 shut … 1 open).
 const FLUTTER = 0.16;
 // ms to wait for the video before showing the page anyway (no autoplay, a very slow connection)
