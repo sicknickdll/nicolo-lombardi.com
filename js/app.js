@@ -229,3 +229,7 @@ document.querySelector(".header .brand").addEventListener("click", (e) => {
 });
 if (!redirectLegacyHash()) render();
 smoothScroll(); // last, so the wheel handlers above get the first say
+// The eye in the browser tab follows the cursor (loaded once the page is up).
+import("./favicon-eye.js")
+  .then((m) => m.faviconEye())
+  .catch(() => {});
