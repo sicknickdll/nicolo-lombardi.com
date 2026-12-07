@@ -208,8 +208,6 @@ video {
   margin-top: 0.6em;
   font-size: clamp(14px, 1.3vw, 22px);
   letter-spacing: 0.02em;
-  opacity: 0;
-  animation: name-reveal 1.1s var(--ease) 1.2s both;
 }
 .home h1 {
   font-size: 4vw;
@@ -227,19 +225,29 @@ video {
   white-space: nowrap;
   overflow: visible;
 }
-.name-letter {
-  display: inline-block;
-  animation: name-reveal 1.1s var(--ease) both;
-  animation-delay: calc(0.2s + var(--letter) * 0.055s);
+/* "Mask up", after goodgrowth.com: each letter rises into place from under its own bottom edge
+   (clipped there only, so accents and tight letters keep their tops and sides), one after
+   another; the line under the name follows the same way. */
+.name-letter,
+.home-tagline {
+  clip-path: inset(-50% -50% 0 -50%);
 }
-@keyframes name-reveal {
+.name-letter,
+.name-letter > span,
+.home-tagline > span {
+  display: inline-block;
+}
+.name-letter > span,
+.home-tagline > span {
+  animation: mask-up 0.7s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(0.15s + var(--letter) * 0.035s);
+}
+.home-tagline > span {
+  animation-delay: 0.75s;
+}
+@keyframes mask-up {
   from {
-    opacity: 0;
-    transform: translateY(0.9em);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(120%);
   }
 }
 .down {
@@ -643,11 +651,6 @@ video {
     height: auto;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .home-tagline {
-    opacity: 1;
-  }
-}
 
 
 
@@ -696,8 +699,8 @@ html.intro .home .poster,
 html.intro .home .eye-canvas {
   opacity: 0;
 }
-html.intro .name-letter,
-html.intro .home-tagline {
+html.intro .name-letter > span,
+html.intro .home-tagline > span {
   animation-play-state: paused;
 }
 html.intro .home-entry {

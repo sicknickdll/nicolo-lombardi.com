@@ -26,10 +26,10 @@ export function homeMarkup() {
   const letters = [...name]
     .map(
       (letter, i) =>
-        `<span class="name-letter" style="--letter:${i}" aria-hidden="true">${letter === " " ? "&nbsp;" : esc(letter)}</span>`,
+        `<span class="name-letter" style="--letter:${i}" aria-hidden="true"><span>${letter === " " ? "&nbsp;" : esc(letter)}</span></span>`,
     )
     .join("");
-  return `<section class="home" aria-label="Portfolio introduction"><img class="poster" src="${heroPoster}" alt=""><video id="entrance-video" poster="${heroPoster}" autoplay loop muted playsinline preload="auto" aria-hidden="true">${videoSources(hero)}</video><a class="home-entry" href="#work" aria-label="See the work of Nicoló Lombardi"><h1 class="animated-name" aria-label="Nicoló Lombardi">${letters}</h1><p class="home-tagline">AI Production Specialist</p><span class="down" aria-hidden="true"></span></a></section>${listMarkup(work, "Selected work")}`;
+  return `<section class="home" aria-label="Portfolio introduction"><img class="poster" src="${heroPoster}" alt=""><video id="entrance-video" poster="${heroPoster}" autoplay loop muted playsinline preload="auto" aria-hidden="true">${videoSources(hero)}</video><a class="home-entry" href="#work" aria-label="See the work of Nicoló Lombardi"><h1 class="animated-name" aria-label="Nicoló Lombardi">${letters}</h1><p class="home-tagline"><span>AI Production Specialist</span></p><span class="down" aria-hidden="true"></span></a></section>${listMarkup(work, "Selected work")}`;
 }
 
 // The loop (or slideshow) a project shows on the landing page: its own `heroVideo`, else the first film.
