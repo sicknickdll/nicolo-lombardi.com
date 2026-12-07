@@ -2277,105 +2277,42 @@ html.desk-page .header {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-/* Theme toggle (js/theme-toggle.js), after the dark / light toggle on inspora.design: a glass
-   knob slides along a sunken track, a neon arc on its trailing edge (amber by day, blue at night)
-   and a pixel sun / moon on it. Everything scales with --tt-h. */
-.desk .theme-toggle {
-  --tt-h: 22px;
-  --tt-w: calc(var(--tt-h) * 1.9);
-  --tt-k: calc(var(--tt-h) - 4px);
-  --tt-ease: cubic-bezier(0.65, 0, 0.25, 1);
+.desk .desk-theme {
   position: relative;
-  flex: none;
-  width: var(--tt-w);
-  height: var(--tt-h);
-  padding: 0;
-  border-radius: calc(var(--tt-h) * 0.36);
-  background: #e6e4de;
-  box-shadow:
-    inset 0 1px 2.5px rgb(0 0 0 / 0.2),
-    inset 0 -1px 1px rgb(255 255 255 / 0.9),
-    0 0 0 1px rgb(0 0 0 / 0.05);
-  transition:
-    background-color 0.65s var(--tt-ease),
-    box-shadow 0.65s var(--tt-ease);
-}
-.desk.dark .theme-toggle {
-  background: #000;
-  box-shadow:
-    inset 0 1px 3px rgb(0 0 0 / 0.9),
-    0 0 0 1px rgb(255 255 255 / 0.09);
-}
-.tt-knob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
   display: grid;
   place-items: center;
-  width: var(--tt-k);
-  height: var(--tt-k);
-  border: 1px solid rgb(255 255 255 / 0.95);
-  border-radius: calc(var(--tt-k) * 0.32);
-  /* day: on the right, warm white glass lit from the side */
-  transform: translateX(calc(var(--tt-w) - var(--tt-k) - 4px));
-  background: linear-gradient(200deg, #fffdf8 0%, #f6f1e8 55%, #fbe2b0 100%);
-  box-shadow:
-    0 1px 3px rgb(80 50 0 / 0.22),
-    -3px 0 10px rgb(255 168 30 / 0.55),
-    inset 0 1px 0 #fff;
+  width: 26px;
+  height: 22px;
+  border-radius: 5px;
+}
+.desk .desk-theme:hover {
+  background: var(--d-line);
+}
+.desk-theme svg {
+  grid-area: 1 / 1;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
   transition:
-    transform 0.65s var(--tt-ease),
-    background 0.65s var(--tt-ease),
-    border-color 0.65s var(--tt-ease),
-    box-shadow 0.65s var(--tt-ease);
+    opacity 0.3s,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
-/* night: on the left, frosted dark glass with a cold light */
-.desk.dark .tt-knob {
-  transform: none;
-  border-color: rgb(255 255 255 / 0.26);
-  background: linear-gradient(200deg, rgb(255 255 255 / 0.24) 0%, rgb(150 150 210 / 0.14) 60%, rgb(110 110 255 / 0.32) 100%);
-  box-shadow:
-    0 1px 4px rgb(0 0 0 / 0.7),
-    -3px 2px 10px rgb(110 108 255 / 0.5),
-    inset 0 1px 0 rgb(255 255 255 / 0.25);
+.desk-theme .i-moon {
+  fill: currentColor;
+  stroke: none;
 }
-/* the neon arc, just off the knob's trailing edge */
-.tt-knob::before,
-.tt-knob::after {
-  content: "";
-  position: absolute;
-  inset: -2.5px;
-  border: 1.5px solid transparent;
-  border-radius: calc(var(--tt-k) * 0.32 + 2.5px);
-  pointer-events: none;
-  transition: opacity 0.4s var(--tt-ease);
-}
-.tt-knob::before {
-  border-left-color: #ffb11f;
-  filter: drop-shadow(0 0 2px #ff9d00) drop-shadow(0 0 4px rgb(255 157 0 / 0.6));
-}
-.tt-knob::after {
-  border-left-color: #a3a1ff;
-  border-bottom-color: #a3a1ff;
-  filter: drop-shadow(0 0 2px #6d6bff) drop-shadow(0 0 4px rgb(109 107 255 / 0.7));
+/* light: shows the moon (go dark); dark: shows the sun (go light) */
+.desk-theme .i-sun,
+.desk.dark .desk-theme .i-moon {
   opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
 }
-.desk.dark .tt-knob::before {
-  opacity: 0;
-}
-.desk.dark .tt-knob::after {
+.desk.dark .desk-theme .i-sun {
   opacity: 1;
-}
-.tt-knob canvas {
-  width: calc(var(--tt-k) - 4px);
-  height: calc(var(--tt-k) - 4px);
-}
-.desk .theme-toggle:hover .tt-knob {
-  filter: brightness(1.06);
-}
-.desk .theme-toggle:focus-visible {
-  outline: 2px solid var(--d-sel);
-  outline-offset: 2px;
+  transform: none;
 }
 
 /* wallpaper: the particle text (js/particle-text.js); its dots take this colour */

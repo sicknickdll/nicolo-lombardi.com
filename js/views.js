@@ -197,6 +197,8 @@ const floatFolder = (thumbs) => {
   const spots = floatSpots(thumbs.length);
   return `<span class="ff" style="--n:${thumbs.length}" aria-hidden="true"><span class="ff-back"></span><span class="ff-paper"></span><span class="ff-items">${thumbs.map((t, i) => `<span class="ff-item" style="--i:${i};--x:${spots[i].x}px;--y:${spots[i].y}px;--r:${spots[i].r}deg"><img src="${t}" alt="" loading="lazy" draggable="false"></span>`).join("")}</span><span class="ff-front"></span></span>`;
 };
+const sunSVG = `<svg viewBox="0 0 24 24" aria-hidden="true" class="i-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>`;
+const moonSVG = `<svg viewBox="0 0 24 24" aria-hidden="true" class="i-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>`;
 // LA BARRA, the Tarot Reader and the aquarium are shown as objects (a napkin, a card back, a tank)
 // instead of folders;
 // on hover they turn slowly, like a 3D model. Both faces are real: the napkin's back is its scan.
@@ -243,7 +245,7 @@ export function archiveMarkup() {
 <li><button type="button" aria-haspopup="true" aria-expanded="false">File</button><ul class="desk-drop"><li><button type="button" data-cmd="open-readme">Open readme.txt</button></li><li><button type="button" data-cmd="close-all">Close all windows</button></li><li><button type="button" data-cmd="restore">Restore windows</button></li></ul></li>
 <li><button type="button" aria-haspopup="true" aria-expanded="false">View</button><ul class="desk-drop"><li><button type="button" data-cmd="arrange">Clean up icons</button></li><li><button type="button" data-cmd="theme">Dark / light</button></li></ul></li>
 <li><button type="button" aria-haspopup="true" aria-expanded="false">Go</button><ul class="desk-drop"><li><a href="/#work">Work</a></li><li><a href="/about/">About</a></li><li><a href="mailto:hello.nicolombardi@gmail.com?subject=Project%20enquiry">Contact</a></li></ul></li>
-</ul><div class="desk-corner"><span class="desk-based">Based in Madrid</span><span class="desk-time" aria-label="Time in Madrid"></span><button type="button" class="desk-theme theme-toggle" data-cmd="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="tt-knob"><canvas aria-hidden="true"></canvas></span></button></div></nav>
+</ul><div class="desk-corner"><span class="desk-based">Based in Madrid</span><span class="desk-time" aria-label="Time in Madrid"></span><button type="button" class="desk-theme" data-cmd="theme" aria-label="Switch dark / light mode">${sunSVG}${moonSVG}</button></div></nav>
 <div class="desk-wall" aria-hidden="true"><canvas class="desk-particles"></canvas></div>
 <p class="sr-only desk-phrase" aria-live="off">ARCHIVE</p>
 <ul class="desk-icons" aria-label="Archive">${icons.join("")}</ul>
