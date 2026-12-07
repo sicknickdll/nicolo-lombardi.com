@@ -5,7 +5,7 @@
 // A gentle S-curve (smoothstep): calmer than a cubic, no sudden rush in the middle.
 const ease = (t) => t * t * (3 - 2 * t);
 // How much scrolling the window takes to fill the screen, in screen heights (it used to be 1).
-const GROW = 1.5;
+export const GROW = 1.5;
 const clamp = (x) => Math.min(1, Math.max(0, x));
 
 export function bindReveal(root) {

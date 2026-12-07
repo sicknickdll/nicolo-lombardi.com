@@ -6,7 +6,8 @@ import { projects } from "./data.js";
 import { bindGalleries } from "./galleries.js";
 import { bindScramble } from "./scramble.js";
 import { bindPlayers } from "./player.js";
-import { eyeTracking } from "./eye.js";
+import { eyeView } from "./eye.js";
+import { bindSnap } from "./snap.js";
 import { isMenuOpen, setNavigator } from "./menu.js";
 import { smoothScroll } from "./smooth.js";
 import { bindReveal } from "./reveal.js";
@@ -20,21 +21,24 @@ function announce(s) {
 function showHome() {
   main.innerHTML = homeMarkup();
   const v = document.querySelector("#entrance-video");
-  // Under the landing intro the video waits: js/intro.js starts it when the page appears.
-  if (reduce.matches || document.documentElement.classList.contains("intro")) v.pause();
-  else v.play().catch(() => {});
-  // Landing intro: html.intro is set by the inline script in the page head.
   const root = document.documentElement;
-  if (root.classList.contains("intro"))
+  // Landing intro: html.intro is set by the inline script in the page head. The video plays under
+  // it (the hair moves) while js/eye.js draws the eye closed over it, then js/intro.js opens it.
+  const intro = root.classList.contains("intro");
+  if (reduce.matches) v.pause();
+  else v.play().catch(() => {});
+  const eye = eyeView(v, { intro });
+  if (intro)
     import("./intro.js")
-      .then((m) => m.playIntro())
-      .catch(() => root.classList.remove("intro"));
+      .then((m) => m.playIntro(eye))
+      .catch(() => (root.classList.remove("intro"), eye?.release()));
   const scrollCleanup = bindReveal(main),
-    eyeCleanup = eyeTracking(v);
+    snapCleanup = bindSnap(main);
   cleanup = () => {
     v.pause();
     scrollCleanup();
-    eyeCleanup();
+    snapCleanup();
+    eye?.cleanup();
   };
 }
 function showProject(id) {
