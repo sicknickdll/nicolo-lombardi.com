@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · nicolo-lombardi.com</title>
+<!-- Fonts the pieces use: the site's own open-licence files (OFL), loaded once here. -->
+<style>
+  @font-face { font-family: "Instrument Sans"; src: url("../../assets/fonts/InstrumentSans-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: "Hanken Grotesk"; src: url("../../assets/fonts/HankenGrotesk-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Geist Mono"; src: url("../../assets/fonts/GeistMono-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+</style>
+<style>
+  /* The canvas around the pieces: dark, because the source is. */
+  :root { --canvas: #141414; --canvas-ink: #8a8a8a; --canvas-ink-strong: #ededed; --canvas-panel: rgba(28,28,28,.92); --canvas-line: rgba(255,255,255,.1); }
+  /* The taste's values, named by role. */
+  :root {
+    --taste-ground: #000;
+    --taste-ink: #fff;
+    --taste-ground-light: #fff;
+    --taste-paper: #edebe4;
+    --taste-shade: rgb(0 0 0 / 0.72);
+    --taste-line: rgb(255 255 255 / 0.16);
+    --taste-sans: "Instrument Sans", "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --taste-head: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --taste-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --taste-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --taste-curve: cubic-bezier(0.76, 0, 0.24, 1);
+    --taste-radius: 3px;
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · nicolo-lombardi.com
+Source:   this repository (style.css, index.html, js/intro.js, js/menu.js), read from code · captured 2026-12-07
+Feels:    cinematic and monochrome; pure black and white, the films bring every colour; quiet small chrome, huge titles
+Rules:    - Only #000 and #fff; colour comes from the work alone; warm paper #edebe4 appears only during the intro
+          - Body Instrument Sans at weight 485, not 400 or 500; titles Helvetica Neue 700 in CAPS at -0.03em to -0.045em
+          - Labels Geist Mono 11px 485 uppercase +0.02em; header chrome 14/1.25 at -0.02em, 20px in from each edge
+          - Corners 3px on media and panels, never more; the only hairline is inset 1px white at 16%
+          - Hover is opacity 0.7 over 250ms; overlays fade in 350ms; moves 0.6–1.1s on cubic-bezier(.16,1,.3,1)
+          - Media bleeds to the full frame; titles centred over it on a 72% black shade, never in a box
+Swaps:    Helvetica Neue is a system face (not shipped by the site): Arial where it is missing
+Avoid:    accent colours, drop shadows on boxes, Instrument weights above 560, radii above 3px, sentence-case titles
+Note:     source.png is the reference: not committed, remove it before sharing. Fonts load from ../../assets/fonts.
+-->
+
+<!-- ─────────────── Source ─────────────── -->
+<template id="source" data-name="Source · landing first screen, 1440×900, rendered from this repo" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: #8a8a8a; font: 12px/16px var(--taste-mono); }
+    img { display: block; width: 100%; height: auto; }
+    p { margin: 0; padding: 10px 14px 12px; }
+  </style>
+  <img src="source.png" alt="The landing page: a halftone anime eye fills the screen, the name in white capitals over it">
+  <p>source.png · 1440×900 · index.html served from this repo, still frame of the eye loop</p>
+</template>
+
+<!-- ─────────────── Palette ─────────────── -->
+<template id="palette" data-name="Palette · black, white, the work supplies the rest" data-w="640">
+  <style>
+    :host { display: block; background: #0a0a0a; color: var(--taste-ink); font: 485 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    h3 { margin: 0 0 10px; font: 11px/1 var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; color: #8a8a8a; }
+    .strip { display: flex; height: 120px; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--taste-line); }
+    .strip > div { height: 100%; }
+    .work { background: linear-gradient(90deg, #3b2410, #c8892c 30%, #1d3a5c 55%, #6b1a14 80%, #9fb3a6); }
+    .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 18px; margin-top: 22px; }
+    .keys i { display: block; width: 100%; height: 28px; border-radius: 3px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px var(--taste-line); }
+    .hex { font-family: var(--taste-mono); font-size: 12px; }
+    .role { color: #9a9a9a; font-size: 12px; line-height: 16px; }
+  </style>
+  <div class="wrap">
+    <h3>Share of the screens</h3>
+    <div class="strip">
+      <div style="flex:46;background:#000"></div><div style="flex:22;background:#fff"></div><div style="flex:24" class="work"></div><div style="flex:4;background:#111"></div><div style="flex:4;background:#edebe4"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#000"></i><span class="hex">#000000</span><div class="role">ground · landing, project pages, menu panel · 46%</div></div>
+      <div><i style="background:#fff"></i><span class="hex">#FFFFFF</span><div class="role">all type on black; the ground of the project list and About · 22%</div></div>
+      <div><i class="work"></i><span class="hex">the films</span><div class="role">every colour on the site lives inside the video frames · 24%</div></div>
+      <div><i style="background:#111"></i><span class="hex">#111111</span><div class="role">media well while a frame loads; stills grid · 4%</div></div>
+      <div><i style="background:#edebe4"></i><span class="hex">#EDEBE4</span><div class="role">paper of the intro only, gone after 2 s · 4%</div></div>
+      <div><i style="background:rgb(0 0 0 / .72); box-shadow: inset 0 0 0 1px var(--taste-line), 0 0 0 0 #000;"></i><span class="hex">#000 · 72%</span><div class="role">shade over a frame on hover; under the title</div></div>
+      <div><i style="background:#000; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16)"></i><span class="hex">#FFF · 16%</span><div class="role">the one hairline: the menu panel's inner edge</div></div>
+    </div>
+  </div>
+</template>
+
+<!-- ─────────────── Fonts ─────────────── -->
+<template id="fonts" data-name="Fonts · Instrument Sans, Helvetica Neue caps, Geist Mono" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .fam { display: grid; grid-template-columns: 150px 1fr; gap: 6px 24px; padding: 26px 28px; border-top: 1px solid var(--taste-line); }
+    .fam:first-child { border-top: 0; }
+    .aa { font-size: 104px; line-height: .82; letter-spacing: -0.04em; align-self: start; }
+    .set { font-size: 14px; line-height: 20px; color: #bdbdbd; word-break: break-all; }
+    .w { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px solid rgb(255 255 255 / .08); font-size: 20px; line-height: 1.1; }
+    .w span { font: 400 11px/1 var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; color: #8a8a8a; white-space: nowrap; padding-left: 12px; }
+    .name { grid-column: 1 / -1; margin-top: 4px; font: 400 11px/16px var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; color: #8a8a8a; }
+    .sans { font-family: var(--taste-sans); }
+    .head { font-family: var(--taste-head); }
+    .mono { font-family: var(--taste-mono); }
+  </style>
+  <div class="fam sans">
+    <div class="aa" style="font-weight:485">Aa</div>
+    <div>
+      <div class="set" style="font-weight:485">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 Ó Á ñ</div>
+      <div class="w" style="font-weight:400">Shot over two nights <span>400 · long case text</span></div>
+      <div class="w" style="font-weight:485">Shot over two nights <span>485 · everything else</span></div>
+      <div class="w" style="font-weight:500">Shot over two nights <span>500 · tagline, intro line</span></div>
+      <div class="w" style="font-weight:560">Shot over two nights <span>560 · fact labels</span></div>
+    </div>
+    <div class="name">Instrument Sans (OFL), Hanken Grotesk for extended Latin</div>
+  </div>
+  <div class="fam head">
+    <div class="aa" style="font-weight:700">AA</div>
+    <div>
+      <div class="set" style="font-weight:700">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 ÁÉÍÓÚ</div>
+      <div class="w" style="font-weight:700; text-transform:uppercase; letter-spacing:-0.03em">Night garden <span>700 caps · titles, header</span></div>
+    </div>
+    <div class="name">Helvetica Neue Bold, always uppercase · system face, Arial where missing</div>
+  </div>
+  <div class="fam mono">
+    <div class="aa" style="font-weight:485; font-size:84px">Aa</div>
+    <div>
+      <div class="set" style="font-weight:485; text-transform:uppercase; letter-spacing:.02em">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789</div>
+      <div class="w" style="font-weight:485; font-size:13px; text-transform:uppercase; letter-spacing:.02em">07 · Short film <span>485 caps · labels, counter</span></div>
+    </div>
+    <div class="name">Geist Mono (OFL)</div>
+  </div>
+</template>
+
+<!-- ─────────────── Type scale ─────────────── -->
+<template id="type-scale" data-name="Type scale · intro mark to mono label, at 1440 wide" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); font-weight: 485; }
+    .row { display: grid; grid-template-columns: 1fr 178px; align-items: baseline; gap: 16px; padding: 14px 28px; border-top: 1px solid rgb(255 255 255 / .08); }
+    .row:first-child { border-top: 0; padding-top: 26px; }
+    .row:last-child { padding-bottom: 26px; }
+    .row > :first-child { white-space: nowrap; overflow: hidden; }
+    .label { font: 400 11px/15px var(--taste-mono); letter-spacing: .02em; color: #8a8a8a; font-variant-numeric: tabular-nums; }
+    .caps { font-family: var(--taste-head); font-weight: 700; text-transform: uppercase; }
+  </style>
+  <div class="row"><span class="caps" style="font-size:132px; line-height:.95; letter-spacing:-0.03em">Marea</span><span class="label">intro mark · head 700 caps · 132/125 · −0.03em · 9vw</span></div>
+  <div class="row"><span style="font-size:110px; line-height:.95; letter-spacing:-0.055em" class="caps">Ferro</span><span class="label">about title · head 700 caps · 110/104 · −0.055em · 7vw</span></div>
+  <div class="row"><span class="caps" style="font-size:58px; line-height:1.2; letter-spacing:-0.04em; display:inline-block; transform:scaleX(1.08); transform-origin:left">Ana Velez</span><span class="label">landing name · head 700 caps · 58/69 · −0.04em · scaleX 1.08</span></div>
+  <div class="row"><span class="caps" style="font-size:38px; line-height:1; letter-spacing:-0.045em">Salt Harbour</span><span class="label">project title on hover · head 700 caps · 2.6vw → 7vw · −0.045em</span></div>
+  <div class="row"><span style="font-size:38px; line-height:1; letter-spacing:-0.03em">Journal</span><span class="label">menu link · 485 · 38/38 · −0.03em</span></div>
+  <div class="row"><span style="font-size:29px; line-height:1.2">Moving image, built with AI.</span><span class="label">bio · 485 · 2vw/1.2 · 0</span></div>
+  <div class="row"><span style="font-size:19px; letter-spacing:.02em; font-weight:500">Director &amp; Editor</span><span class="label">tagline · 500 · 1.3vw · +0.02em</span></div>
+  <div class="row"><span style="font-size:16px; line-height:1.6; font-weight:400">Two nights on a rooftop, one lens, all light from the city.</span><span class="label">case text · 400 · 16/26 · 0</span></div>
+  <div class="row"><span class="caps" style="font-size:14px; line-height:1.25; letter-spacing:-0.02em">Menu</span><span class="label">header · head 700 caps · 14/17.5 · −0.02em</span></div>
+  <div class="row"><span style="font-size:14px; line-height:1.4">Based in Lisbon</span><span class="label">about columns · 485 · 14/19.6 · 0</span></div>
+  <div class="row"><span style="font:485 11px/1 var(--taste-mono); letter-spacing:.02em; text-transform:uppercase">Edit &amp; Colour</span><span class="label">label · mono 485 caps · 11 · +0.02em</span></div>
+</template>
+
+<!-- ─────────────── Signature ─────────────── -->
+<template id="signature" data-name="Signature · halftone eye under the rising name" data-w="960" data-h="540">
+  <style>
+    :host { display: block; position: relative; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: var(--taste-sans); font-weight: 485; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .bar { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 16px 20px; font: 700 14px/1.25 var(--taste-head); letter-spacing: -0.02em; text-transform: uppercase; text-shadow: 0 1px 12px #000; z-index: 2; }
+    .entry { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 2; }
+    h1 { margin: 0; display: flex; white-space: nowrap; font: 700 38px/1.2 var(--taste-head); letter-spacing: -0.04em; text-transform: uppercase; transform: scaleX(1.08); }
+    h1 span { display: inline-block; opacity: 0; transform: translateY(.9em); }
+    .go h1 span { animation: rise 1.1s var(--taste-ease) both; animation-delay: calc(.2s + var(--l) * .055s); }
+    .tag { margin: .6em 0 0; font-size: 14px; letter-spacing: .02em; opacity: 0; }
+    .go .tag { animation: rise 1.1s var(--taste-ease) 1.2s both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(.9em); } to { opacity: 1; transform: none; } }
+    .down { position: absolute; left: 50%; bottom: 17px; width: 14px; height: 14px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateX(-50%) rotate(45deg); animation: bob 1.4s ease-in-out infinite; z-index: 2; }
+    @keyframes bob { 50% { bottom: 24px; } }
+    .pause { position: absolute; right: 14px; bottom: 12px; z-index: 3; font: 400 11px/1 var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; color: #fff; background: none; border: 0; padding: 4px; cursor: pointer; opacity: .6; transition: opacity .25s; }
+    .pause:hover { opacity: 1; }
+    .pause:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) {
+      h1 span, .tag, .go h1 span, .go .tag { animation: none; opacity: 1; transform: none; }
+      .down { animation: none; }
+    }
+  </style>
+  <canvas role="img" aria-label="A drawn eye in black-and-white halftone dots, framed by sweeping strands of hair, blinking slowly"></canvas>
+  <div class="bar"><span>Ana Velez</span><span>Menu</span></div>
+  <div class="entry">
+    <h1 aria-label="Ana Velez"></h1>
+    <p class="tag">Director &amp; Editor</p>
+  </div>
+  <span class="down" aria-hidden="true"></span>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    const cv = root.querySelector('canvas'), ctx = cv.getContext('2d')
+    const host = root.host || root, btn = root.querySelector('.pause'), h1 = root.querySelector('h1')
+    const entry = root.querySelector('.entry')
+    h1.innerHTML = [...'ANA VELEZ'].map((c, i) => `<span style="--l:${i}" aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</span>`).join('')
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let W = 0, H = 0, open = 1, paused = false, raf = 0, t0 = performance.now()
+    // a hash for stable grain
+    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s) }
+    function lum(x, y) {
+      const cx = W * .5, cy = H * .5, ew = W * .27, eh = H * .27
+      const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx)
+      // hair: strands sweeping around the face, darker toward the edges
+      let L = .04 + .3 * Math.max(0, Math.sin(a * 9 + r * .018 + Math.sin(r * .01) * 2)) ** 2
+      L += .08 * Math.max(0, Math.sin(a * 23 - r * .012)) ** 3
+      L *= Math.min(1, 1.25 - r / (W * .62))
+      // skin around the eye: a soft lighter band
+      const face = Math.exp(-((dx / (ew * 1.9)) ** 2 + ((dy + eh * .2) / (eh * 2.1)) ** 2))
+      L = L * (1 - face) + face * (.3 + .06 * Math.sin(y * .05 + x * .01))
+      // the almond of the eye
+      const u = dx / ew, v = (dy - eh * .02) / eh
+      const lidTop = -(1 - u * u) * 1.05 * open, lidBot = (1 - u * u) * .72 * Math.max(open, .12)
+      if (Math.abs(u) < 1 && v > lidTop && v < lidBot) {
+        let s = .8 - .35 * Math.max(0, 1 - (v - lidTop) / .5) - .25 * u * u
+        const ix = dx + ew * .06, iy = dy - eh * .05, ir = eh * .78, d = Math.hypot(ix, iy)
+        if (d < ir) {
+          s = .2 + .14 * Math.sin(Math.atan2(iy, ix) * 30 + d * .2) * (d / ir) + .12 * (d / ir)
+          if (d < ir * .38) s = .04
+          if (Math.hypot(ix - ir * .35, iy + ir * .45) < ir * .2) s = 1
+          if (Math.hypot(ix + ir * .42, iy + ir * .3) < ir * .26) s = 0
+        }
+        return s
+      }
+      return Math.max(0, L)
+    }
+    function draw() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height)
+      const dpr = cv.width / W; ctx.scale(dpr, dpr)
+      const step = 4
+      ctx.fillStyle = '#fff'
+      for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
+        const l = Math.min(1, lum(x, y) + (hash(x, y) - .5) * .06)
+        if (l <= .04) continue
+        const rad = step * .62 * Math.pow(l, .8)
+        ctx.globalAlpha = .35 + .65 * l
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fill()
+      }
+      ctx.globalAlpha = 1
+      // lid line and lashes, inked in black over the dots
+      const cx = W * .5, cy = H * .5 + H * .27 * .02, ew = W * .27, eh = H * .27
+      ctx.strokeStyle = '#000'; ctx.lineCap = 'round'
+      ctx.lineWidth = 7; ctx.beginPath()
+      for (let u = -1.04; u <= 1.04; u += .02) { const y = cy - (1 - u * u) * 1.05 * open * eh; u <= -1.03 ? ctx.moveTo(cx + u * ew, y) : ctx.lineTo(cx + u * ew, y) }
+      ctx.stroke()
+      ctx.lineWidth = 3
+      for (let k = 0; k < 13; k++) {
+        const u = -1 + k / 6, y = cy - (1 - u * u) * 1.05 * open * eh, x = cx + u * ew
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + u * 22, y - 16 * open - 6, x + u * 34 + (u < 0 ? -8 : 8), y - 22 * open - 4); ctx.stroke()
+      }
+      ctx.lineWidth = 2
+      for (let k = 0; k < 9; k++) {
+        const u = -.8 + k / 5, y = cy + (1 - u * u) * .72 * Math.max(open, .12) * eh, x = cx + u * ew
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + u * 8, y + 12); ctx.stroke()
+      }
+    }
+    function size() {
+      W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return
+      const dpr = Math.min(2, devicePixelRatio || 1)
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw()
+    }
+    // a slow blink every 4.6 s: 120 ms closing, 200 ms opening
+    function frame(now) {
+      const t = (now - t0) % 4600
+      open = t < 120 ? 1 - t / 120 : t < 320 ? (t - 120) / 200 : 1
+      open = Math.max(0.04, open)
+      if (t < 360 || open !== 1) draw()
+      raf = requestAnimationFrame(frame)
+    }
+    const ro = new ResizeObserver(size); ro.observe(cv); size()
+    const replay = () => { entry.classList.remove('go'); void entry.offsetWidth; entry.classList.add('go') }
+    replay()
+    if (still) { btn.hidden = true; return () => ro.disconnect() }
+    raf = requestAnimationFrame(frame)
+    const loop = setInterval(() => { if (!paused) replay() }, 7000)
+    btn.addEventListener('click', () => {
+      paused = !paused; btn.textContent = paused ? 'Play' : 'Pause'
+      if (paused) { cancelAnimationFrame(raf); open = 1; draw(); root.querySelector('.down').style.animationPlayState = 'paused' }
+      else { t0 = performance.now(); raf = requestAnimationFrame(frame); root.querySelector('.down').style.animationPlayState = '' }
+    })
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); clearInterval(loop) }
+  })
+</script>
+
+<!-- ─────────────── Header bar ─────────────── -->
+<template id="header" data-name="Header bar · brand and Menu, rest, hover, focus; inverted over white" data-w="640">
+  <style>
+    :host { display: block; background: #000; color: #fff; font-family: var(--taste-sans); }
+    .band { position: relative; height: 96px; overflow: hidden; }
+    .dark { background: radial-gradient(120% 140% at 30% 0%, #2a2a2a 0%, #0c0c0c 55%, #000 100%); }
+    .split { background: linear-gradient(90deg, #fff 0 50%, #0d0d0d 50%); }
+    .bar { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 16px 20px;
+           font: 700 14px/1.25 var(--taste-head); letter-spacing: -0.02em; text-transform: uppercase; color: #fff; }
+    .dark .bar { text-shadow: 0 1px 12px #000; }
+    .split .bar { mix-blend-mode: difference; }
+    a, button { color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; transition: opacity .25s; }
+    a:hover, a.is-hover { opacity: .7; }
+    a:focus-visible, a.is-focus { outline: 2px solid currentColor; outline-offset: 7px; }
+    button:focus-visible, button.is-focus { outline: 1px solid currentColor; outline-offset: 4px; }
+    .states { position: absolute; left: 20px; right: 20px; bottom: 14px; display: flex; gap: 46px; align-items: baseline;
+              font: 700 14px/1.25 var(--taste-head); letter-spacing: -0.02em; text-transform: uppercase; }
+    .states small { display: block; margin-top: 8px; font: 400 11px/1 var(--taste-mono); letter-spacing: .02em; color: #8a8a8a; }
+    .split .states { mix-blend-mode: difference; color: #fff; }
+    .split .states small { color: #fff; opacity: .55; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <div class="band dark">
+    <div class="bar"><a href="#">Ana Velez</a><button type="button">Menu</button></div>
+    <div class="states">
+      <div><a href="#">Work</a><small>rest</small></div>
+      <div><a href="#" class="is-hover">Work</a><small>hover · 0.7</small></div>
+      <div><a href="#" class="is-focus">Work</a><small>focus · 2px / 7px</small></div>
+      <div><button type="button" class="is-focus">Close</button><small>toggle focus · 1px / 4px</small></div>
+    </div>
+  </div>
+  <div class="band split">
+    <div class="bar"><a href="#">Ana Velez</a><button type="button">Menu</button></div>
+    <div class="states"><div><a href="#">Over white, black</a><small>mix-blend-mode: difference</small></div><div style="margin-left:auto"><a href="#">Over a frame, white</a><small>same layer, no change</small></div></div>
+  </div>
+</template>
+
+<!-- ─────────────── Menu ─────────────── -->
+<template id="menu" data-name="Menu · label rolls to Close, panel grows from the corner, white pill follows the hover" data-w="420" data-h="380">
+  <style>
+    :host { display: block; position: relative; height: 100%; overflow: hidden; color: #fff; font-family: var(--taste-sans); font-weight: 485;
+            background: repeating-linear-gradient(115deg, #0a0a0a 0 14px, #1b1b1b 14px 22px, #0e0e0e 22px 40px); }
+    .toggle { position: absolute; top: 16px; right: 20px; display: inline-flex; font: 700 14px/1.25 var(--taste-head); letter-spacing: -0.02em; text-transform: uppercase;
+              color: #fff; background: none; border: 0; padding: 0; cursor: pointer; text-shadow: 0 1px 12px #000; }
+    .toggle:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+    .txt { display: inline-block; height: 1.25em; overflow: hidden; text-align: right; }
+    .roll { display: flex; flex-direction: column; transition: transform .78s cubic-bezier(.165, .84, .44, 1); }
+    .roll span { display: block; height: 1.25em; }
+    .open .roll { transform: translateY(-50%); }
+    .panel { position: absolute; top: 52px; right: 20px; padding: 20px; background: #000; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--taste-line);
+             clip-path: inset(0 0 100% 100% round 3px); transition: clip-path .55s cubic-bezier(.645, .045, .355, 1) .12s; }
+    .open .panel { clip-path: inset(0 round 3px); transition-delay: 0s; }
+    nav { position: relative; }
+    .pill { position: absolute; left: 0; top: 0; border-radius: 3px; background: #fff; pointer-events: none; clip-path: inset(0 100% 0 0);
+            transition: transform .4s var(--taste-ease), width .4s var(--taste-ease), height .4s var(--taste-ease), clip-path .4s cubic-bezier(.645, .045, .355, 1); }
+    .pill.on { clip-path: inset(0); }
+    ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-end; font-size: 38px; line-height: 1; letter-spacing: -0.03em; }
+    a { position: relative; display: block; padding: 8px 24px; color: #fff; text-decoration: none; white-space: nowrap; opacity: 0; transform: translateX(40px);
+        transition: opacity .25s, transform .3s cubic-bezier(.645, .045, .355, 1) calc((4 - var(--i)) * 30ms), color .2s; }
+    .open a { opacity: 1; transform: none; transition: opacity .4s ease calc(.2s + var(--i) * .06s), transform .7s var(--taste-ease) calc(.2s + var(--i) * .06s), color .2s; }
+    a.active { color: #000; }
+    a.current span { text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .1em; }
+    a:focus-visible { outline: none; }
+    .pause { position: absolute; left: 14px; bottom: 12px; font: 400 11px/1 var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; color: #fff; background: none; border: 0; padding: 4px; cursor: pointer; opacity: .6; }
+    .pause:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { .roll, .panel, a, .pill { transition: none !important; } }
+  </style>
+  <div class="wrap">
+    <button class="toggle" type="button" aria-expanded="false"><span class="txt"><span class="roll"><span>Menu</span><span>Close</span></span></span></button>
+    <div class="panel">
+      <nav aria-label="Demo navigation"><span class="pill" aria-hidden="true"></span>
+        <ol>
+          <li><a href="#" class="current" style="--i:0"><span>Work</span></a></li>
+          <li><a href="#" style="--i:1"><span>About</span></a></li>
+          <li><a href="#" style="--i:2"><span>Archive</span></a></li>
+          <li><a href="#" style="--i:3"><span>Contact</span></a></li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('menu', (root) => {
+    const wrap = root.querySelector('.wrap'), toggle = root.querySelector('.toggle'), pill = root.querySelector('.pill')
+    const links = [...root.querySelectorAll('nav a')], btn = root.querySelector('.pause')
+    const setOpen = (o) => { wrap.classList.toggle('open', o); toggle.setAttribute('aria-expanded', o) ; if (!o) hover(null) }
+    function hover(a) {
+      links.forEach((l) => l.classList.toggle('active', l === a))
+      if (!a) { pill.classList.remove('on'); return }
+      pill.style.width = a.offsetWidth + 'px'; pill.style.height = a.offsetHeight + 'px'
+      pill.style.transform = `translate(${a.offsetLeft}px, ${a.offsetParent === pill.offsetParent ? a.offsetTop : a.parentElement.offsetTop}px)`
+      pill.classList.add('on')
+    }
+    let user = false
+    toggle.addEventListener('click', () => { user = true; setOpen(!wrap.classList.contains('open')) })
+    links.forEach((a) => { a.addEventListener('mouseenter', () => { user = true; hover(a) }); a.addEventListener('focus', () => hover(a)); a.addEventListener('click', (e) => e.preventDefault()) })
+    root.querySelector('nav').addEventListener('mouseleave', () => hover(null))
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setOpen(true); hover(links[1]); btn.hidden = true; return }
+    // demo loop: open, the pill visits each link, close, rest
+    const seq = [() => setOpen(true), () => hover(links[1]), () => hover(links[2]), () => hover(links[3]), () => hover(links[1]), () => hover(null), () => setOpen(false), () => {}]
+    setOpen(true); requestAnimationFrame(() => hover(links[1]))
+    let k = 2, paused = false
+    const id = setInterval(() => { if (paused || user) return; seq[k % seq.length](); k++ }, 900)
+    btn.addEventListener('click', () => { paused = !paused; user = false; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<!-- ─────────────── Project window ─────────────── -->
+<template id="project-window" data-name="Project window · on the white list, rest and hover" data-w="700" data-h="300">
+  <style>
+    :host { display: block; height: 100%; background: #fff; color: #000; font-family: var(--taste-sans); font-weight: 485; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
+    .stage { position: relative; }
+    .stage + .stage { border-left: 1px solid #eee; }
+    .lab { position: absolute; z-index: 2; font: 485 11px/1 var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; pointer-events: none; }
+    .client { left: 0; right: 0; top: 56px; text-align: center; }
+    .num { left: 16px; bottom: 16px; }
+    .type { right: 16px; bottom: 16px; }
+    .open { position: absolute; inset: 76px 52px 64px; z-index: 3; border-radius: 3px; }
+    .open:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
+    .media { position: absolute; inset: 76px 52px 64px; overflow: hidden; border-radius: 3px; background: #111; pointer-events: none; }
+    /* the frame: golden hour on a terrace, drawn */
+    .scene { position: absolute; inset: 0; background:
+        radial-gradient(40% 55% at 72% 38%, rgb(255 214 140 / .95), rgb(255 160 60 / .5) 40%, transparent 70%),
+        linear-gradient(180deg, #4a2a12 0%, #a2611f 45%, #6b3a14 70%, #2a160a 100%); }
+    .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .shade { position: absolute; inset: 0; background: var(--taste-shade); opacity: 0; transition: opacity .35s; }
+    .title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25em; color: #fff; text-align: center;
+             font-size: 30px; line-height: 1; text-shadow: 0 2px 24px rgb(0 0 0 / .35); opacity: 0; transform: translateY(14px);
+             transition: opacity .35s, transform .6s var(--taste-ease); }
+    .title b { font: 700 1em/1 var(--taste-head); letter-spacing: -0.045em; text-transform: uppercase; }
+    .title i { font: 700 .34em/1 var(--taste-head); letter-spacing: -0.01em; text-transform: uppercase; font-style: normal; }
+    .open:hover + .media .shade, .open:focus-visible + .media .shade, .is-hover .shade,
+    .open:hover + .media .title, .open:focus-visible + .media .title, .is-hover .title { opacity: 1; transform: none; }
+    .state { position: absolute; left: 16px; top: 14px; font: 400 11px/1 var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; color: #9a9a9a; }
+    @media (prefers-reduced-motion: reduce) { .shade, .title { transition: none; } }
+  </style>
+  <div class="row">
+    <div class="stage">
+      <span class="state">rest · hover me</span>
+      <span class="lab client">Casa Lume</span><span class="lab num">03</span><span class="lab type">AI Commercial</span>
+      <a class="open" href="#" aria-label="Open Casa Lume project"></a>
+      <div class="media"><div class="scene"><svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M0 160 L0 118 Q60 110 120 116 T300 112 L300 160Z" fill="#1c0e05" opacity=".85"/>
+        <g fill="none" stroke="#170b04" stroke-width="2.2" stroke-linecap="round" opacity=".9">
+          <path d="M40 160 Q44 100 36 52"/><path d="M36 54 Q10 40 -4 48"/><path d="M36 54 Q20 30 6 22"/><path d="M36 54 Q48 28 66 22"/><path d="M36 54 Q66 44 80 56"/><path d="M36 54 Q30 70 12 84"/>
+          <path d="M258 160 Q252 110 262 74"/><path d="M262 76 Q284 62 300 70"/><path d="M262 76 Q248 58 230 56"/><path d="M262 76 Q270 52 292 46"/>
+        </g>
+        <rect x="128" y="96" width="44" height="30" rx="1" fill="#2a1608" opacity=".8"/>
+        <circle cx="216" cy="60" r="7" fill="#fff2d6" opacity=".9"/>
+      </svg></div><span class="shade"></span><span class="title"><b>Casa Lume</b><i>AI Commercial</i></span></div>
+    </div>
+    <div class="stage is-hover">
+      <span class="state">hover · shade 72%, title rises 14px</span>
+      <span class="lab client">Casa Lume</span><span class="lab num">03</span><span class="lab type">AI Commercial</span>
+      <div class="media"><div class="scene"><svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M0 160 L0 118 Q60 110 120 116 T300 112 L300 160Z" fill="#1c0e05" opacity=".85"/>
+        <g fill="none" stroke="#170b04" stroke-width="2.2" stroke-linecap="round" opacity=".9">
+          <path d="M40 160 Q44 100 36 52"/><path d="M36 54 Q10 40 -4 48"/><path d="M36 54 Q20 30 6 22"/><path d="M36 54 Q48 28 66 22"/><path d="M36 54 Q66 44 80 56"/><path d="M36 54 Q30 70 12 84"/>
+          <path d="M258 160 Q252 110 262 74"/><path d="M262 76 Q284 62 300 70"/><path d="M262 76 Q248 58 230 56"/><path d="M262 76 Q270 52 292 46"/>
+        </g>
+        <rect x="128" y="96" width="44" height="30" rx="1" fill="#2a1608" opacity=".8"/>
+        <circle cx="216" cy="60" r="7" fill="#fff2d6" opacity=".9"/>
+      </svg></div><span class="shade"></span><span class="title"><b>Casa Lume</b><i>AI Commercial</i></span></div>
+    </div>
+  </div>
+</template>
+
+<!-- ─────────────── Motion · intro ─────────────── -->
+<template id="motion-intro" data-name="Motion · intro: paper, black sweep with a curved edge, counter, lift away" data-w="600" data-h="340">
+  <style>
+    :host { display: block; position: relative; height: 100%; overflow: hidden; background: #000; font-family: var(--taste-sans); }
+    .st { position: absolute; inset: 0; }
+    .page { position: absolute; inset: 0; display: grid; place-content: center; color: #fff; font: 700 14px/1.25 var(--taste-head); text-transform: uppercase; letter-spacing: -0.02em; opacity: .5;
+            background: repeating-radial-gradient(circle at 50% 50%, #161616 0 2px, #000 2px 5px); }
+    .ov { position: absolute; inset: 0; overflow: hidden; background: var(--taste-paper); transition: transform .9s var(--taste-curve), border-radius .9s var(--taste-curve); }
+    .lift .ov { transform: translateY(-105%); border-radius: 0 0 50% 50% / 0 0 18% 18%; }
+    .sweep { position: absolute; inset: 0; background: #000; transform: translateY(102%); border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+             transition: transform .85s var(--taste-curve), border-radius .85s var(--taste-curve); }
+    .swept .sweep { transform: none; border-radius: 0; }
+    .mark, .count { position: absolute; color: #fff; mix-blend-mode: difference; margin: 0; }
+    .mark { inset: 0; display: grid; place-content: center; text-align: center; }
+    .name { margin: 0; font: 700 56px/.95 var(--taste-head); letter-spacing: -0.03em; text-transform: uppercase; }
+    .line { margin: .2em 0 0; font-weight: 500; font-size: 20px; }
+    .count { left: 50%; bottom: 16px; translate: -50% 0; font: 11px/1 var(--taste-mono); letter-spacing: .08em; }
+    .pause { position: absolute; right: 12px; bottom: 10px; z-index: 5; font: 400 11px/1 var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; color: #fff; mix-blend-mode: difference; background: none; border: 0; padding: 4px; cursor: pointer; }
+    .pause:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { .ov, .sweep { transition: none; } }
+  </style>
+  <div class="st"><div class="page">the page underneath</div>
+  <div class="ov"><div class="sweep"></div><div class="mark"><p class="name">Showreel 27</p><p class="line">Portfolio</p></div><p class="count">000</p></div></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('motion-intro', (root) => {
+    const stage = root.querySelector('.st'), count = root.querySelector('.count'), line = root.querySelector('.line'), btn = root.querySelector('.pause')
+    const set = (c, on) => stage.classList.toggle(c, on)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { count.textContent = '100'; btn.hidden = true; return }
+    const chars = '!<>-_\\/[]{}—=+*^?#ABCDEFGHIJ'
+    let paused = false, timers = [], raf = 0
+    const T = { sweep: 250, count: 1900, scramble: 450, lift: 2150 }
+    function run() {
+      set('swept', false); set('lift', false); line.textContent = 'Portfolio'
+      const t0 = performance.now()
+      const f = (now) => { const t = now - t0; count.textContent = String(Math.round(Math.min(1, t / T.count) * 100)).padStart(3, '0')
+        if (t > T.scramble && t < T.scramble + 900) { const p = (t - T.scramble) / 900, w = 'Portfolio'; line.textContent = [...w].map((c, i) => i / w.length < p ? c : chars[Math.floor(Math.random() * chars.length)]).join('') }
+        if (t < T.lift) raf = requestAnimationFrame(f); else line.textContent = 'Portfolio' }
+      raf = requestAnimationFrame(f)
+      timers.push(setTimeout(() => set('swept', true), T.sweep), setTimeout(() => set('lift', true), T.lift))
+    }
+    run()
+    const id = setInterval(() => { if (!paused) { timers.forEach(clearTimeout); timers = []; run() } }, 5200)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => { clearInterval(id); timers.forEach(clearTimeout); cancelAnimationFrame(raf) }
+  })
+</script>
+
+<!-- ─────────────── Motion · window opens ─────────────── -->
+<template id="motion-window" data-name="Motion · the project window grows to the full frame as you scroll" data-w="600" data-h="340">
+  <style>
+    :host { display: block; position: relative; height: 100%; overflow: hidden; background: #fff; color: #000; font-family: var(--taste-sans); --e: 0; }
+    .lab { position: absolute; z-index: 2; font: 485 11px/1 var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; opacity: calc(1 - var(--e) * 4); }
+    .client { left: 0; right: 0; text-align: center; top: calc(30% - 22px); }
+    .num { left: 16px; bottom: 16px; } .type { right: 16px; bottom: 16px; }
+    .media { position: absolute; z-index: 1; overflow: hidden; background: #111; inset: calc(30% * (1 - var(--e))) calc(28% * (1 - var(--e))); border-radius: calc(3px * (1 - var(--e))); }
+    /* the frame: a night road, headlights streaking, drawn */
+    .scene { position: absolute; left: 50%; top: 50%; width: 600px; height: 340px; transform: translate(-50%, -50%);
+             background:
+               radial-gradient(6px 3px at 22% 62%, #fff, transparent), radial-gradient(6px 3px at 27% 63%, #fff, transparent),
+               linear-gradient(176deg, transparent 58%, rgb(255 236 200 / .7) 60%, transparent 62%),
+               linear-gradient(182deg, transparent 63%, rgb(255 60 40 / .55) 64.5%, transparent 66%),
+               radial-gradient(70% 40% at 50% 100%, #0e1a2e, transparent),
+               linear-gradient(180deg, #050912 0%, #0d1f3a 55%, #04070d 100%); }
+    .scene::after { content: ""; position: absolute; left: 0; right: 0; top: 40%; height: 2px; background: repeating-linear-gradient(90deg, rgb(255 200 120 / .6) 0 3px, transparent 3px 26px); filter: blur(.4px); }
+    .title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25em; color: #fff; z-index: 2;
+             font-size: calc(15px + 26px * var(--e)); line-height: 1; opacity: var(--e); }
+    .title b { font: 700 1em/1 var(--taste-head); letter-spacing: -0.045em; text-transform: uppercase; }
+    .title i { font: 700 .34em/1 var(--taste-head); letter-spacing: -0.01em; text-transform: uppercase; font-style: normal; }
+    .pause { position: absolute; right: 12px; top: 10px; z-index: 5; font: 400 11px/1 var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; color: #fff; mix-blend-mode: difference; background: none; border: 0; padding: 4px; cursor: pointer; }
+    .pause:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+  </style>
+  <span class="lab client">Northbound</span><span class="lab num">08</span><span class="lab type">Edit &amp; VFX</span>
+  <div class="media"><div class="scene"></div><span class="title"><b>Northbound</b><i>Edit &amp; VFX</i></span></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('motion-window', (root) => {
+    const host = root.host, btn = root.querySelector('.pause')
+    const set = (e) => host.style.setProperty('--e', e.toFixed(4))
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { set(1); btn.hidden = true; return }
+    // scroll stand-in: 2.4 s grow on a smooth ease, hold, 1.2 s back, hold
+    const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+    let raf = 0, paused = false, t0 = performance.now(), held = 0
+    const f = (now) => {
+      const t = ((now - t0) % 6400)
+      const e = t < 800 ? 0 : t < 3200 ? ease((t - 800) / 2400) : t < 5000 ? 1 : t < 6200 ? 1 - ease((t - 5000) / 1200) : 0
+      set(e); raf = requestAnimationFrame(f)
+    }
+    raf = requestAnimationFrame(f)
+    btn.addEventListener('click', () => {
+      paused = !paused; btn.textContent = paused ? 'Play' : 'Pause'
+      if (paused) { cancelAnimationFrame(raf); held = performance.now() - t0 } else { t0 = performance.now() - held; raf = requestAnimationFrame(f) }
+    })
+    return () => cancelAnimationFrame(raf)
+  })
+</script>
+
+<!-- ─────────────── Layout ─────────────── -->
+<template id="layout-about" data-name="Layout · About, the text half: title, bio, fact columns" data-w="720">
+  <style>
+    :host { display: block; background: #fff; color: #000; font-family: var(--taste-sans); font-weight: 485; }
+    .text { padding: 120px 20px 40px; }
+    h1 { margin: 0 0 48px; font: 700 110px/.95 var(--taste-head); letter-spacing: -0.055em; text-transform: uppercase; }
+    .bio { margin: 0 0 65px; max-width: 680px; font-size: 29px; line-height: 1.2; }
+    .cols { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 32px 56px; font-size: 14px; line-height: 1.4; }
+    .cols p { margin: 0; }
+    .cols p:first-child { margin-bottom: 22px; }
+    a { color: inherit; text-decoration: none; transition: opacity .25s; }
+    a:hover { opacity: .7; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 7px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <div class="text">
+    <h1>Ana<br>Velez</h1>
+    <p class="bio">Director and editor making moving image for brands and bands, with generative tools in the edit and in the camera.</p>
+    <div class="cols">
+      <div><p>Film &amp; post</p><p>Direction<br>Edit &amp; colour<br>Sound<br>Virtual sets</p></div>
+      <div><p>Based in Lisbon</p><p><a href="#">studio@example.com</a></p></div>
+      <div><p><a href="#">Vimeo</a><br><a href="#">Are.na</a></p></div>
+    </div>
+  </div>
+</template>
+
+<!-- ─────────────── Application ─────────────── -->
+<template id="application" data-name="Application · booking request, a dialog the site doesn't have" data-w="560">
+  <style>
+    :host { display: block; background: #000; color: #fff; font-family: var(--taste-sans); font-weight: 485; padding: 36px 28px; }
+    .dlg { position: relative; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--taste-line); padding: 28px; }
+    .k { font: 485 11px/1 var(--taste-mono); letter-spacing: .02em; text-transform: uppercase; color: rgb(255 255 255 / .55); }
+    h2 { margin: 14px 0 6px; font: 700 44px/.95 var(--taste-head); letter-spacing: -0.03em; text-transform: uppercase; }
+    .sub { margin: 0 0 28px; font-size: 16px; line-height: 1.6; font-weight: 400; color: rgb(255 255 255 / .8); }
+    label { display: block; margin-bottom: 18px; }
+    label .k { display: block; margin-bottom: 8px; }
+    input, select { width: 100%; font: 485 20px/1.2 var(--taste-sans); color: #fff; background: transparent; border: 0; border-bottom: 1px solid var(--taste-line); padding: 6px 0 10px; border-radius: 0; transition: border-color .25s; appearance: none; }
+    input::placeholder { color: rgb(255 255 255 / .35); }
+    input:hover, select:hover { border-bottom-color: rgb(255 255 255 / .4); }
+    input:focus-visible, select:focus-visible { outline: none; border-bottom-color: #fff; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .send { font: 700 14px/1.25 var(--taste-head); letter-spacing: -0.02em; text-transform: uppercase; color: #000; background: #fff; border: 0; border-radius: 3px; padding: 10px 18px; cursor: pointer; transition: opacity .25s; }
+    .send:hover { opacity: .7; }
+    .send:focus-visible { outline: 2px solid #fff; outline-offset: 7px; }
+    .x { position: absolute; top: 24px; right: 24px; font: 700 14px/1.25 var(--taste-head); letter-spacing: -0.02em; text-transform: uppercase; color: #fff; background: none; border: 0; padding: 0; cursor: pointer; transition: opacity .25s; }
+    .x:hover { opacity: .7; } .x:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <div class="dlg" role="dialog" aria-label="Book a shoot">
+    <button class="x" type="button">Close</button>
+    <span class="k">Availability · Q2</span>
+    <h2>Book a shoot</h2>
+    <p class="sub">Three weeks from brief to first cut. Tell me what it is for.</p>
+    <label><span class="k">Project</span><input placeholder="A launch film for…"></label>
+    <div class="two">
+      <label><span class="k">Length</span><input placeholder="0:30"></label>
+      <label><span class="k">Deadline</span><input placeholder="12 May"></label>
+    </div>
+    <div class="row"><span class="k">Reply within 48 h</span><button class="send" type="button">Send request</button></div>
+  </div>
+</template>
+</body>
+</html>
