@@ -1,20 +1,25 @@
 // Landing page: scrolling locked to one project at a time. Every wheel gesture, swipe or key
-// (arrows, Page Up/Down, Space) moves to the next or previous stop in one slow, eased glide, and
-// nothing else moves the page until it lands. The stops are the eye at the top, then each project
+// (arrows, Page Up/Down, Space) moves to the next or previous stop in one smooth, eased glide, and
+// nothing else moves the page until it lands (a new gesture near the end of a glide is kept and
+// carries on to the following stop as soon as it lands). The stops are the eye at the top, then each project
 // with its window grown to fill the screen (js/reveal.js). Past the last project the page scrolls
 // freely again. Trackpads send a long tail of wheel events after a swipe: they are swallowed
 // until the wheel goes quiet or a new, harder swipe starts.
 // Off with reduced motion (the projects are plain screens then).
 import { GROW } from "./reveal.js";
 import { isMenuOpen } from "./menu.js";
+import { bezier } from "./ease.js";
 
 // ms for a glide; from the eye to the first project is a shorter way
-const DURATION = { first: 1300, next: 1700 };
+const DURATION = { first: 850, next: 1050 };
+// share of a glide after which a new gesture is queued for the next stop instead of ignored
+const QUEUE_AFTER = 0.55;
 // gap (ms) that ends a wheel gesture
 const QUIET = 180;
 // px of swipe that counts on a touch screen
 const SWIPE = 40;
-const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+// soft start, long gentle landing
+const ease = bezier(0.55, 0, 0.15, 1);
 
 export function bindSnap(root) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
@@ -34,7 +39,9 @@ export function bindSnap(root) {
   };
 
   let raf = 0,
-    moving = false;
+    moving = false,
+    progress = 0,
+    queued = 0;
   // The stop to go to from here, one step in `dir` (1 down, -1 up); null past the last project.
   const nextStop = (dir) => {
     const list = stops(),
@@ -53,16 +60,25 @@ export function bindSnap(root) {
     moving = true;
     cancelAnimationFrame(raf);
     const frame = (now) => {
-      const k = Math.min(1, (now - t0) / ms);
+      const k = (progress = Math.min(1, (now - t0) / ms));
       scrollTo({ top: from + (to - from) * ease(k), behavior: "instant" });
-      if (k < 1) raf = requestAnimationFrame(frame);
-      else (moving = false), (raf = 0);
+      if (k < 1) return (raf = requestAnimationFrame(frame));
+      moving = false;
+      raf = 0;
+      const next = queued;
+      queued = 0;
+      if (next && handles(next)) step(next);
     };
     raf = requestAnimationFrame(frame);
   };
   const step = (dir) => {
     const to = nextStop(dir);
     if (to !== null) glideTo(to);
+  };
+  // A new gesture: go now, or right after the glide in progress if it is nearly done.
+  const request = (dir) => {
+    if (!moving) step(dir);
+    else if (progress > QUEUE_AFTER) queued = dir;
   };
 
   // Wheel and trackpad
@@ -79,7 +95,7 @@ export function bindSnap(root) {
       fresh = now - lastWheel > QUIET || (strength > lastStrength * 1.8 && strength > 25);
     lastWheel = now;
     lastStrength = strength;
-    if (!moving && fresh) step(dir);
+    if (fresh) request(dir);
   };
 
   // Keyboard
@@ -92,7 +108,7 @@ export function bindSnap(root) {
     const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, " ": e.shiftKey ? -1 : 1 }[e.key];
     if (!dir || (!moving && !handles(dir))) return;
     e.preventDefault();
-    if (!moving) step(dir);
+    if (!e.repeat) request(dir);
   };
 
   // Touch
@@ -107,7 +123,7 @@ export function bindSnap(root) {
     if (touchY === null || locked()) return;
     const dy = touchY - e.changedTouches[0].clientY;
     touchY = null;
-    if (!moving && Math.abs(dy) > SWIPE && handles(Math.sign(dy))) step(Math.sign(dy));
+    if (Math.abs(dy) > SWIPE && (moving || handles(Math.sign(dy)))) request(Math.sign(dy));
   };
 
   // The arrow under the name ("#work") glides to the first project.
@@ -130,6 +146,7 @@ export function bindSnap(root) {
   return () => {
     cancelAnimationFrame(raf);
     moving = false;
+    queued = 0;
     removeEventListener("wheel", onWheel, opts);
     removeEventListener("keydown", onKey);
     removeEventListener("touchstart", onTouchStart);

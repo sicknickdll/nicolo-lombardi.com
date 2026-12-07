@@ -113,7 +113,7 @@ from there, not from `js/` and `style.css`), then commit and push, `dist/` inclu
   any click, tap or key opens the eye at once, and it never plays with reduced motion turned on.
 - **Landing scroll**: locked to one project at a time (`js/snap.js`): each wheel gesture, swipe
   or arrow key glides to the next project, fully grown, and the page ignores input until it
-  lands. Glide lengths are `DURATION` at the top of the file.
+  lands (a swipe near the end of a glide carries on to the next one). Glide lengths are `DURATION` at the top of the file.
 
 Keep every file under 24 MB so it fits all free hosts.
 
