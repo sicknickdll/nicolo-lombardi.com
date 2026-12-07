@@ -30,9 +30,9 @@
             !matchMedia("(prefers-reduced-motion: reduce)").matches
           ) {
             document.documentElement.classList.add("intro");
-            // Failsafe: never leave the page covered if the intro doesn't start.
+            // Failsafe: never leave the page hidden if the intro doesn't start.
             setTimeout(function () {
-              if (!document.querySelector(".intro-overlay"))
+              if (!document.documentElement.classList.contains("intro-playing"))
                 document.documentElement.classList.remove("intro");
             }, 5000);
           }

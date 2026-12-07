@@ -209,7 +209,7 @@ video {
   font-size: clamp(14px, 1.3vw, 22px);
   letter-spacing: 0.02em;
   opacity: 0;
-  animation: name-reveal 1.1s var(--ease) 1.2s forwards;
+  animation: name-reveal 1.1s var(--ease) 1.2s both;
 }
 .home h1 {
   font-size: 4vw;
@@ -682,96 +682,66 @@ video {
   text-decoration: underline;
 }
 
-/* Landing intro (js/intro.js), after auge-xp.com. `html.intro` is set by the inline script in
-   the page head so the page never flashes before the intro (a light cover, the intro's first
-   colour); that script also lifts the cover if the intro hasn't started 5 s later. */
+/* Landing intro (js/intro.js): the eye wakes up. `html.intro` is set by the inline script in the
+   page head, so nothing shows before the intro: the eye (poster, video and the gaze canvas) stays
+   hidden until js/intro.js has the video at the shut eye (.home.is-awake), and the text and the
+   header wait too. Their entrance animations wait (paused) and run when the class goes. That
+   script also drops the class if the intro hasn't started 5 s later. */
 html.intro,
 html.intro body {
   overflow: hidden;
 }
-html.intro body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: #edebe4;
+.home.is-awake video,
+.home.is-awake .poster {
+  transition: opacity 1.6s ease;
 }
+.home.is-awake .eye-canvas.ready {
+  transition: opacity 1.6s ease;
+}
+html.intro .home:not(.is-awake) video,
+html.intro .home:not(.is-awake) .poster,
+html.intro .home:not(.is-awake) .eye-canvas {
+  opacity: 0;
+}
+html.intro .name-letter,
 html.intro .home-tagline {
   animation-play-state: paused;
 }
-.intro-overlay {
-  --curve: cubic-bezier(0.76, 0, 0.24, 1);
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  overflow: hidden;
-  background: #edebe4;
-  cursor: var(--cursor-default);
-  /* lifts away with a curved bottom edge */
-  transition:
-    transform 0.9s var(--curve),
-    border-radius 0.9s var(--curve);
+html.intro .home-entry {
+  pointer-events: none;
 }
-.intro-overlay.is-lifting {
-  transform: translateY(-105%);
-  border-radius: 0 0 50% 50% / 0 0 18vh 18vh;
+.header,
+.down {
+  transition: opacity 1.2s ease 0.9s;
 }
-.intro-overlay.is-skipped {
+html.intro .header,
+html.intro .down {
   opacity: 0;
-  transition: opacity 0.4s ease;
+  pointer-events: none;
+  transition: none;
 }
-/* the black panel that sweeps up, its top edge curved while it moves */
-.intro-sweep {
+/* Dark all round, a soft opening around the eye (a little right of and below the middle of the
+   video); it widens and fades as the eye opens. */
+.intro-vignette {
   position: absolute;
   inset: 0;
-  background: #000;
-  transform: translateY(102%);
-  border-radius: 50% 50% 0 0 / 22vh 22vh 0 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 40% 36% at 54% 60%, transparent 0%, rgb(0 0 0 / 0.55) 55%, rgb(0 0 0 / 0.92) 85%, #000 100%);
+  animation: intro-breathe 3.2s ease-in-out infinite alternate;
   transition:
-    transform 0.85s var(--curve),
-    border-radius 0.85s var(--curve);
+    opacity 2.4s ease,
+    transform 2.6s cubic-bezier(0.33, 0, 0.2, 1);
 }
-.intro-overlay.is-swept .intro-sweep {
-  transform: none;
-  border-radius: 0;
+.intro-vignette.is-open {
+  opacity: 0;
+  transform: scale(1.9);
+  animation: none;
 }
-/* white with "difference": black on the light screen, white on the black panel */
-.intro-mark,
-.intro-count {
-  position: absolute;
-  color: #fff;
-  mix-blend-mode: difference;
-  margin: 0;
-}
-.intro-mark {
-  inset: 0;
-  display: grid;
-  place-content: center;
-  text-align: center;
-}
-.intro-mark p {
-  margin: 0;
-}
-.intro-name {
-  font-family: var(--head);
-  font-weight: 700;
-  font-size: clamp(40px, 9vw, 132px);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-}
-.intro-line {
-  font-family: var(--sans);
-  font-weight: 500;
-  font-size: clamp(20px, 2.6vw, 36px);
-  margin-top: 0.2em !important;
-}
-.intro-count {
-  left: 50%;
-  bottom: 22px;
-  translate: -50% 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+@keyframes intro-breathe {
+  to {
+    transform: scale(1.06);
+  }
 }
 
 /* Case layout (projects with `stills` in js/data.js): stills grid, "Behind the scenes"

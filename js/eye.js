@@ -1,15 +1,19 @@
-// Makes the hero eye look at the cursor. The eye is a looping video, so instead of
-// animating a drawing we redraw each video frame through a WebGL warp: pixels inside
-// the eye opening are shifted towards the cursor (the iris moves rigidly, the white
-// of the eye stretches around it) while the lids, lashes and hair stay still.
+// Makes the hero eye look at the cursor. The eye is a looping video (it blinks once a loop), so
+// instead of animating a drawing we redraw each video frame through a WebGL warp: pixels inside
+// the eye opening are shifted towards the cursor (the iris moves rigidly, the white of the eye
+// stretches around it) while the lids, lashes and hair stay still. During the blink the warp
+// lets go, so the closing lid isn't bent.
 // Desktop only (needs a hovering pointer); skipped for reduced motion or without WebGL.
 
-// Eye geometry in video pixels (the video is 1280×720): the eye opening as an
+// Eye geometry in video pixels (assets/anime-eye-windswept, 1280×720): the eye opening as an
 // ellipse, and the band (distance from the iris centre) where the white stretches.
-const EYE = { x: 640, y: 385, rx: 245, ry: 130 };
-const IRIS = { x: 632, inner: 140, outer: 235 };
+const EYE = { x: 690, y: 430, rx: 460, ry: 230 };
+const IRIS = { x: 648, inner: 240, outer: 420 };
 // Furthest the iris travels, in video pixels.
-const MAX = { x: 50, y: 10 };
+const MAX = { x: 85, y: 16 };
+// The blink in the video, in seconds: the lid starts closing / is fully open again. The gaze
+// fades out over FADE before it and back in after it.
+const BLINK = { from: 2.6, to: 4.9, fade: 0.3 };
 
 const VERT = `attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 const FRAG = `precision mediump float;
@@ -23,6 +27,13 @@ void main(){
   float w = lids * (1. - smoothstep(iris.y, iris.z, abs(px.x - iris.x)));
   gl_FragColor = texture2D(tex, (px - offset * w) / size);
 }`;
+
+// How much the gaze applies at this moment of the video: 1 with the eye open, 0 during the blink.
+const gazeAt = (t) => {
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  if (t < BLINK.from) return clamp((BLINK.from - t) / BLINK.fade);
+  return clamp((t - BLINK.to) / BLINK.fade);
+};
 
 export function eyeTracking(video) {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
@@ -97,11 +108,6 @@ export function eyeTracking(video) {
   const frame = () => {
     raf = 0;
     if (!visible) return;
-    // Hidden under the landing intro: skip the per-frame video upload.
-    if (document.documentElement.classList.contains("intro")) {
-      raf = requestAnimationFrame(frame);
-      return;
-    }
     look.x += (target.x - look.x) * 0.12;
     look.y += (target.y - look.y) * 0.12;
     if (video.readyState >= 2) {
@@ -113,8 +119,9 @@ export function eyeTracking(video) {
         gl.viewport(0, 0, w, h);
         gl.uniform2f(uSize, w, h);
       }
+      const g = gazeAt(video.currentTime);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
-      gl.uniform2f(uOffset, look.x * MAX.x, look.y * MAX.y);
+      gl.uniform2f(uOffset, look.x * MAX.x * g, look.y * MAX.y * g);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!ready) canvas.classList.add("ready"), (ready = true);
     }

@@ -1,71 +1,108 @@
-// Landing intro, in the manner of auge-xp.com. On a light screen: the name in bold capitals,
-// a line in Instrument Sans under it and a counter at the bottom. A black panel with a curved
-// edge sweeps up behind the text (which turns white with it: mix-blend-mode), the line
-// scrambles while the counter runs to 100, then the whole screen lifts away with a curved
-// bottom edge and the page is underneath.
+// Landing intro: the eye wakes up. The eye video (assets/anime-eye-windswept) blinks once a loop; the
+// intro starts it inside that blink, with the eye shut. The page is black under a heavy vignette,
+// the closed eye fades in while the hair moves, then it opens, played slower than real time, as
+// the vignette lets go. Once the eye is open the video runs at normal speed and loops on (it
+// blinks again every loop), and the name, the line under it, the arrow and the header appear
+// (their entrance animations in style.css wait for `html.intro` to go).
 // It only runs when the inline script in template.html added `html.intro` (entering the site
 // or reloading the landing page, not coming back to it from another page, and never with
-// reduced motion). Any click, tap or key skips it.
+// reduced motion). Any click, tap or key opens the eye at once.
 
-import { decode } from "./scramble.js";
+// Seconds in the video: the eye is shut and still, starts opening, is fully open.
+const AT = { closed: 3.2, opening: 4.0, open: 4.9 };
+// Playback speed while the eye is shut, and while it opens (1 = real time).
+const RATE = { closed: 0.3, opening: 0.5, skip: 1.6 };
+// Still of the shut eye, shown while the video gets to that moment.
+const CLOSED_STILL = "/assets/anime-eye-windswept-closed.webp";
+// ms to wait for the video before showing the page anyway (no autoplay, a very slow connection)
+const WAIT = 4000;
 
-const NAME = "NICOLÓ LOMBARDI";
-const LINE = "Portfolio";
-// ms
-const T = { sweep: 250, count: 1900, scrambleFrom: 450, lift: 2150, liftFor: 900 };
-
-export function playIntro() {
+export function playIntro(video) {
   const root = document.documentElement;
-  const heroVideo = document.querySelector("#entrance-video");
-  heroVideo?.pause();
-  const blocked = [document.querySelector("#main"), document.querySelector(".header")];
-  blocked.forEach((el) => el && (el.inert = true));
-
-  const el = document.createElement("div");
-  el.className = "intro-overlay";
-  el.innerHTML = `<div class="intro-sweep"></div><div class="intro-mark" aria-hidden="true"><p class="intro-name">${NAME}</p><p class="intro-line">${LINE}</p></div><p class="intro-count" aria-hidden="true">000</p>`;
-  document.body.append(el);
-  const line = el.querySelector(".intro-line"),
-    count = el.querySelector(".intro-count");
+  const home = document.querySelector(".home");
+  if (!video || !home) {
+    root.classList.remove("intro");
+    return Promise.resolve();
+  }
+  root.classList.add("intro-playing");
+  const poster = home.querySelector(".poster");
+  if (poster) poster.src = CLOSED_STILL;
+  const vignette = document.createElement("div");
+  vignette.className = "intro-vignette";
+  vignette.setAttribute("aria-hidden", "true");
+  home.append(vignette);
 
   let raf = 0,
     ended = false,
+    skipping = false,
     resolve;
   const finished = new Promise((r) => (resolve = r));
-  const t0 = performance.now();
-  const frame = (now) => {
-    const t = now - t0;
-    count.textContent = String(Math.round(Math.min(1, t / T.count) * 100)).padStart(3, "0");
-    if (t >= T.lift) return end(false);
-    raf = requestAnimationFrame(frame);
-  };
-  setTimeout(() => el.classList.add("is-swept"), T.sweep);
-  // the line decodes with the same scramble as the About text of the project pages
-  const decodeTimer = setTimeout(() => decode(line), T.scrambleFrom);
-  raf = requestAnimationFrame(frame);
+  const waited = setTimeout(() => end(), WAIT);
 
-  function end(fast) {
+  const start = () => {
+    video.pause();
+    video.currentTime = AT.closed;
+    video.playbackRate = RATE.closed;
+    video.addEventListener(
+      "seeked",
+      () => {
+        video.play().catch(() => end());
+        // the page is black until the shut eye is really there
+        if (poster && !poster.complete) poster.addEventListener("load", awake, { once: true });
+        else awake();
+      },
+      { once: true },
+    );
+  };
+  const awake = () => {
+    if (ended) return;
+    clearTimeout(waited);
+    home.classList.add("is-awake");
+    raf = requestAnimationFrame(watch);
+  };
+  if (video.readyState >= 1) start();
+  else video.addEventListener("loadedmetadata", start, { once: true });
+
+  // Follows the video: slows the opening, lets the vignette go, ends when the eye is open.
+  const watch = () => {
+    const t = video.currentTime;
+    if (t >= AT.open || t < AT.closed - 0.5) return end();
+    if (t >= AT.opening) {
+      vignette.classList.add("is-open");
+      if (!skipping) video.playbackRate = RATE.opening;
+    }
+    raf = requestAnimationFrame(watch);
+  };
+
+  function end() {
     if (ended) return;
     ended = true;
     cancelAnimationFrame(raf);
-    clearTimeout(decodeTimer);
-    count.textContent = "100";
-    line.textContent = LINE;
-    root.classList.remove("intro");
-    heroVideo?.play().catch(() => {});
-    blocked.forEach((b) => b && (b.inert = false));
-    el.classList.add(fast ? "is-skipped" : "is-lifting");
+    clearTimeout(waited);
+    video.playbackRate = 1;
+    if (video.paused) video.play().catch(() => {});
+    if (poster) poster.src = video.poster;
+    root.classList.remove("intro", "intro-playing");
+    home.classList.add("is-awake");
+    vignette.classList.add("is-open");
     removeEventListener("keydown", skipKey);
-    setTimeout(
-      () => {
-        el.remove();
-        resolve();
-      },
-      fast ? 450 : T.liftFor + 50,
-    );
+    removeEventListener("pointerdown", skip);
+    setTimeout(() => {
+      vignette.remove();
+      home.classList.remove("is-awake");
+      resolve();
+    }, 2600);
   }
-  const skipKey = (e) => !e.metaKey && !e.ctrlKey && !e.altKey && end(true);
-  el.addEventListener("pointerdown", () => end(true));
+  // Skipping: the eye opens quickly instead of waiting.
+  function skip() {
+    if (ended || skipping) return;
+    skipping = true;
+    vignette.classList.add("is-open");
+    if (video.currentTime < AT.opening) video.currentTime = AT.opening;
+    video.playbackRate = RATE.skip;
+  }
+  const skipKey = (e) => !e.metaKey && !e.ctrlKey && !e.altKey && skip();
+  addEventListener("pointerdown", skip);
   addEventListener("keydown", skipKey);
   return finished;
 }
