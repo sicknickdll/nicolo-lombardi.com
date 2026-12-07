@@ -135,7 +135,6 @@ export function playIntro(video) {
       gl.uniform2f(uSize, w, h);
     }
     const open = openness(t);
-    if (t >= T.open) vignette.classList.add("is-open");
     if (t >= T.opened && !opened) opened = now;
     // after the eye is open the wind dies down, then the plain video takes over
     const wind = opened ? 1 - ease(clamp((now - opened) / T.settle)) : 1;
