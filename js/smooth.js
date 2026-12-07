@@ -2,7 +2,8 @@
 // popularised). The mouse wheel and trackpad no longer jump the page: each notch moves a
 // target and the page glides toward it, easing out the same way every time.
 // Touch screens, the keyboard and reduced-motion keep the browser's own scrolling.
-const EASE = 8; // higher = arrives sooner: a slow, calm glide
+const EASE = 4.5; // higher = arrives sooner: a slow, calm glide
+const SPEED = 0.8; // how far one wheel notch / trackpad stroke moves the page, against the browser's own
 
 export function smoothScroll() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -63,7 +64,7 @@ export function smoothScroll() {
     if (e.defaultPrevented || e.ctrlKey || !e.cancelable) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     if (locked() || maxY() <= 0) return;
-    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1) * SPEED;
     if (e.target instanceof Element && ownScroller(e.target, dy)) return;
     e.preventDefault();
     if (!raf) (current = scrollY), (target = scrollY);
