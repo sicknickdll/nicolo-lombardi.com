@@ -94,7 +94,7 @@
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico?v=anime-eye" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/anime-eye-touch-180.png" />
-    <link rel="stylesheet" href="/dist/style-2FAA3E06.css" />
+    <link rel="stylesheet" href="/dist/style-00D50863.css" />
     <script>
       // Landing intro (js/intro.js): on entering the site or reloading the landing page,
       // not when coming back to it from another page of the site.
@@ -112,9 +112,9 @@
             !matchMedia("(prefers-reduced-motion: reduce)").matches
           ) {
             document.documentElement.classList.add("intro");
-            // Failsafe: never leave the page hidden if the intro doesn't start.
+            // Failsafe: never leave the page covered if the intro doesn't start.
             setTimeout(function () {
-              if (!document.documentElement.classList.contains("intro-playing"))
+              if (!document.querySelector(".intro-overlay"))
                 document.documentElement.classList.remove("intro");
             }, 5000);
           }
@@ -159,6 +159,6 @@ The work blends fashion, surrealism, and contemporary visual culture to build di
       </div>
     </div>
     <div id="announcer" class="sr-only" aria-live="polite"></div>
-    <script type="module" src="/dist/app-B4O3IWE6.js"></script>
+    <script type="module" src="/dist/app-MQPSW7XF.js"></script>
   </body>
 </html>

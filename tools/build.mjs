@@ -169,7 +169,7 @@ write(
     path: "/",
     image: "/assets/og-image.jpg",
     imageAlt: NAME,
-    preload: "/assets/anime-eye-windswept-poster.webp",
+    preload: "/assets/anime-eye-poster.webp",
     schema: [
       {
         "@type": "WebSite",

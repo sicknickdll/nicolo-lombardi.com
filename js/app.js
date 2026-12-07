@@ -20,16 +20,15 @@ function announce(s) {
 function showHome() {
   main.innerHTML = homeMarkup();
   const v = document.querySelector("#entrance-video");
+  // Under the landing intro the video waits: js/intro.js starts it when the page appears.
+  if (reduce.matches || document.documentElement.classList.contains("intro")) v.pause();
+  else v.play().catch(() => {});
+  // Landing intro: html.intro is set by the inline script in the page head.
   const root = document.documentElement;
-  // Landing intro: html.intro is set by the inline script in the page head. js/intro.js starts the
-  // eye video inside its blink, eye shut, and lets it open.
-  const intro = root.classList.contains("intro");
-  if (reduce.matches) v.pause();
-  else if (!intro) v.play().catch(() => {});
-  if (intro)
+  if (root.classList.contains("intro"))
     import("./intro.js")
-      .then((m) => m.playIntro(v))
-      .catch(() => (root.classList.remove("intro"), v.play().catch(() => {})));
+      .then((m) => m.playIntro())
+      .catch(() => root.classList.remove("intro"));
   const scrollCleanup = bindReveal(main),
     eyeCleanup = eyeTracking(v);
   cleanup = () => {

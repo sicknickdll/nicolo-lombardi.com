@@ -23,8 +23,8 @@ tools/point-art/         makes the Point-art paintings, their fingers and the op
 tests/              npm test: the tarot rules and reading engine
 js/head.js          About page: 3D head (follows the cursor, rotates on drag / two-finger scroll, reacts to taps)
 js/vendor/three.js  the parts of three.js the head needs   (npm install && npm run vendor:three)
-js/intro.js         landing intro: the eye video starts shut under a vignette and opens, then the text appears
-js/eye.js           landing video: the eye follows the cursor (not while it blinks)
+js/intro.js         landing intro: name on a light screen, a black panel sweeps up, the screen lifts away
+js/eye.js           landing video: the eye follows the cursor
 js/galleries.js     video and image carousels on project pages
 js/player.js        custom film interface: wheel scrub, bottom progress line, text controls
 js/scramble.js      text "decode" effect for the About block of every project page
@@ -104,14 +104,10 @@ from there, not from `js/` and `style.css`), then commit and push, `dist/` inclu
 - **Head reactions** (`js/head.js`): drag or two-finger scroll rotates (too much = dizzy, eyes roll);
   move over the head = smile; tap an eye = hurt; tap the nose 3 times = it grows; tap the mouth =
   pucker; tap elsewhere = boop; press and hold, then pull = stretch (Mario 64); idle 14 s = sleeps.
-- **Landing intro**: the eye wakes up. The eye video (`assets/anime-eye-windswept`) blinks once a
-  loop; the intro starts it inside the blink, eye shut, under a vignette, plays it slower while it
-  stays closed and opens, then lets it loop at normal speed while the name, the line and the
-  header appear. The moments of the video and the speeds are `AT` and `RATE` at the top of
-  `js/intro.js` (change `AT` if the video changes; also `BLINK` and the eye's position in
-  `js/eye.js`). It plays when someone enters the site or reloads the landing page, not when they
-  come back to it from another page; any click, tap or key opens the eye at once, and it never
-  plays with reduced motion turned on.
+- **Landing intro**: the name and the italic line are `NAME` and `LINE` at the top of
+  `js/intro.js`, timings in `T`. It plays when someone enters the site or reloads the landing
+  page, not when they come back to it from another page; any click, tap or key skips it, and
+  it never plays with reduced motion turned on.
 - **Scroll**: the wheel and trackpad glide (`js/smooth.js`): `EASE` sets how slowly the page
   settles, `SPEED` how far each stroke moves it.
 
