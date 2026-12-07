@@ -259,6 +259,8 @@ video {
 .name-letter.is-slot > span {
   position: relative;
   animation: slot-spin 1.5s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  /* longer reels spin a little longer, so they land one after another */
+  animation-duration: calc(0.8s + var(--reel) * 0.12s);
   animation-delay: calc(0.15s + var(--letter) * 0.035s);
 }
 .name-reel {
