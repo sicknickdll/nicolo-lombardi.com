@@ -5,15 +5,15 @@
 // lets go, so the closing lid isn't bent.
 // Desktop only (needs a hovering pointer); skipped for reduced motion or without WebGL.
 
-// Eye geometry in video pixels (assets/anime-eye-blink, 1440×1440): the eye opening as an
+// Eye geometry in video pixels (assets/anime-eye-windswept, 1280×720): the eye opening as an
 // ellipse, and the band (distance from the iris centre) where the white stretches.
-const EYE = { x: 750, y: 780, rx: 470, ry: 255 };
-const IRIS = { x: 708, inner: 270, outer: 450 };
+const EYE = { x: 690, y: 430, rx: 460, ry: 230 };
+const IRIS = { x: 648, inner: 240, outer: 420 };
 // Furthest the iris travels, in video pixels.
-const MAX = { x: 90, y: 18 };
+const MAX = { x: 85, y: 16 };
 // The blink in the video, in seconds: the lid starts closing / is fully open again. The gaze
 // fades out over FADE before it and back in after it.
-const BLINK = { from: 3.3, to: 6.5, fade: 0.3 };
+const BLINK = { from: 2.6, to: 4.9, fade: 0.3 };
 
 const VERT = `attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 const FRAG = `precision mediump float;
@@ -83,8 +83,8 @@ export function eyeTracking(video) {
   // Where the eye centre sits on screen, given the video is drawn with object-fit: cover.
   const eyeOnScreen = () => {
     const r = canvas.getBoundingClientRect(),
-      vw = video.videoWidth || 1440,
-      vh = video.videoHeight || 1440,
+      vw = video.videoWidth || 1280,
+      vh = video.videoHeight || 720,
       s = Math.max(r.width / vw, r.height / vh);
     return {
       x: r.left + r.width / 2 + (EYE.x - vw / 2) * s,

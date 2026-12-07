@@ -432,5 +432,5 @@ export const clients = [
 export const goatcounter = "";
 
 // Landing page background loop (an .mp4 with the same name is the Safari fallback).
-export const hero = "/assets/anime-eye-blink.webm";
-export const heroPoster = "/assets/anime-eye-blink-poster.webp";
+export const hero = "/assets/anime-eye-windswept.webm";
+export const heroPoster = "/assets/anime-eye-windswept-poster.webp";

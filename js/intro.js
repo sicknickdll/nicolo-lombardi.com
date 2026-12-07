@@ -1,4 +1,4 @@
-// Landing intro: the eye wakes up. The eye video (assets/anime-eye-blink) blinks once a loop; the
+// Landing intro: the eye wakes up. The eye video (assets/anime-eye-windswept) blinks once a loop; the
 // intro starts it inside that blink, with the eye shut. The page is black under a heavy vignette,
 // the closed eye fades in while the hair moves, then it opens, played slower than real time, as
 // the vignette lets go. Once the eye is open the video runs at normal speed and loops on (it
@@ -9,11 +9,11 @@
 // reduced motion). Any click, tap or key opens the eye at once.
 
 // Seconds in the video: the eye is shut and still, starts opening, is fully open.
-const AT = { closed: 4.2, opening: 5.45, open: 6.5 };
+const AT = { closed: 3.25, opening: 3.85, open: 4.85 };
 // Playback speed while the eye is shut, and while it opens (1 = real time).
-const RATE = { closed: 0.5, opening: 0.5, skip: 1.6 };
+const RATE = { closed: 0.4, opening: 0.5, skip: 1.6 };
 // Still of the shut eye, shown while the video gets to that moment.
-const CLOSED_STILL = "/assets/anime-eye-blink-closed.webp";
+const CLOSED_STILL = "/assets/anime-eye-windswept-closed.webp";
 // ms to wait for the video before showing the page anyway (no autoplay, a very slow connection)
 const WAIT = 4000;
 

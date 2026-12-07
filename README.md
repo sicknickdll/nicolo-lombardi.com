@@ -106,7 +106,7 @@ from there, not from `js/` and `style.css`), then commit and push, `dist/` inclu
 - **Head reactions** (`js/head.js`): drag or two-finger scroll rotates (too much = dizzy, eyes roll);
   move over the head = smile; tap an eye = hurt; tap the nose 3 times = it grows; tap the mouth =
   pucker; tap elsewhere = boop; press and hold, then pull = stretch (Mario 64); idle 14 s = sleeps.
-- **Landing intro**: the eye wakes up. The eye video (`assets/anime-eye-blink`) blinks once a
+- **Landing intro**: the eye wakes up. The eye video (`assets/anime-eye-windswept`) blinks once a
   loop; the intro starts it inside the blink, eye shut, under a vignette, plays it slower while it
   stays closed and opens, then lets it loop at normal speed while the name, the line and the
   header appear. The moments of the video and the speeds are `AT` and `RATE` at the top of
