@@ -5471,7 +5471,7 @@ html.eye-diving .header {
 
 /* ── Contact (js/contact.js) ────────────────────────────────────────────────
    After dizmar.xyz, in black and white: a full-screen black window with a classic form on thin
-   white lines, the e-mail and links at the foot, and the anime eye small at the bottom centre. */
+   white lines, the e-mail and links at the foot. */
 .contact {
   position: fixed;
   inset: 0;
@@ -5533,23 +5533,6 @@ html.eye-diving .header {
 .contact-close:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-.contact-eye {
-  position: absolute;
-  left: 50%;
-  bottom: max(8px, env(safe-area-inset-bottom));
-  width: clamp(120px, 12vw, 180px);
-  height: clamp(150px, 22vh, 220px);
-  translate: -50% 0;
-  object-fit: cover;
-  border-radius: 3px;
-  pointer-events: none;
-}
-@media (max-height: 760px) {
-  .contact-eye {
-    width: 96px;
-    height: 126px;
-  }
 }
 .contact-panel {
   position: absolute;
@@ -5686,7 +5669,6 @@ html.eye-diving .header {
   .contact-panel {
     inset: calc(max(24px, env(safe-area-inset-top)) + 64px) 14px max(24px, env(safe-area-inset-bottom));
     gap: 32px;
-    padding-bottom: 150px;
   }
   .contact-title {
     left: 14px;
@@ -5706,13 +5688,6 @@ html.eye-diving .header {
   .contact-mail {
     flex-basis: 100%;
   }
-  .contact-eye {
-    left: auto;
-    right: 14px;
-    translate: none;
-    width: 96px;
-    height: 132px;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .contact[open] {
@@ -5720,9 +5695,6 @@ html.eye-diving .header {
   }
   .contact[open] .contact-panel {
     animation: contact-rise 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.08s both;
-  }
-  .contact[open] .contact-eye {
-    animation: contact-peek 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.2s both;
   }
   .contact.is-closing {
     animation: contact-out 0.18s cubic-bezier(0.23, 1, 0.32, 1) both;
@@ -5737,12 +5709,6 @@ html.eye-diving .header {
   from {
     opacity: 0;
     translate: 0 18px;
-  }
-}
-@keyframes contact-peek {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
   }
 }
 @keyframes contact-out {
