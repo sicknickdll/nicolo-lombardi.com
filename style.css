@@ -5278,14 +5278,14 @@ html:has(.pointart) .header {
   z-index: 200000;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.18s linear;
+  transition: opacity 0.25s linear;
 }
 .eye-dive.is-on {
   opacity: 1;
 }
 .eye-dive.is-leaving {
   opacity: 0;
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .eye-dive canvas {
   position: absolute;
@@ -5315,8 +5315,8 @@ html:has(.pointart) .header {
 .eye-dive-name > span > span {
   display: inline-block;
   transition:
-    transform 0.32s cubic-bezier(0.55, 0, 0.75, 0.1) calc(var(--i) * 16ms),
-    opacity 0.32s linear calc(var(--i) * 16ms);
+    transform 0.45s cubic-bezier(0.55, 0, 0.75, 0.1) calc(var(--i) * 24ms),
+    opacity 0.45s linear calc(var(--i) * 24ms);
 }
 .eye-dive.is-dropping .eye-dive-name > span > span {
   transform: translateY(115%);
