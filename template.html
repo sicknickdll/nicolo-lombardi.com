@@ -49,15 +49,14 @@
       <a class="brand" href="/">Nicoló Lombardi</a>
       <!-- Opens the menu panel below (js/menu.js); the label rolls Menu / Close -->
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="Open menu">
-        <span class="menu-toggle-text" aria-hidden="true"><span class="menu-toggle-roll"><span>Menu</span></span></span>
+        <span class="menu-toggle-text" aria-hidden="true"><span class="menu-toggle-roll"><span>Menu</span></span></span><span class="menu-icon" aria-hidden="true"></span>
       </button>
     </header>
 
     <!-- Pre-built by tools/build.mjs; js/app.js re-renders it with interactions -->
     <main id="main">{{MAIN}}</main>
 
-    <!-- Menu panel (js/menu.js): drops from the top right under the "Menu" label in the header.
-         The white pill follows the hovered link. -->
+    <!-- Menu panel (js/menu.js): a staggered panel that sweeps in from the right. -->
     <div class="menu" id="menu" data-open="false">
       <div class="menu-panel" id="menu-panel">
         <nav class="menu-nav" aria-label="Main navigation" inert>

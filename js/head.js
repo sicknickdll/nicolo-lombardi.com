@@ -401,6 +401,14 @@ export function mountHead(stage) {
     }
   };
 
+  // A "no" shake, for the About intro (js/about-intro.js).
+  stage.shakeHead = () => {
+    shake.v += 46;
+    setTimeout(() => (shake.v -= 70), 170);
+    setTimeout(() => (shake.v += 52), 340);
+    setTimeout(() => (shake.v -= 26), 500);
+  };
+
   // ── reactions ──
   const boop = (strength = 5) => (squash.v += strength);
   const tap = (e, now) => {

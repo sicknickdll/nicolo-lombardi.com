@@ -1,6 +1,6 @@
-// Menu, after auge-xp.com: the "Menu" label in the header (top right) opens a black panel that grows
-// out of the corner; the links slide in one after another, and a white pill follows the one you
-// hover, with a short tick sound. Black and white only. Styles and timings: the "Menu" block in style.css.
+// Staggered menu (after reactbits.dev): the "Menu" label in the header (top right) sweeps in a grey
+// layer, a black one and the white panel from the right, then the numbered links rise one by one;
+// hovering a link ticks. Black and white only. Styles and timings: the "Menu" block in style.css.
 import { play, preload } from "./sound.js";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const menu = document.querySelector("#menu");
@@ -54,6 +54,7 @@ function setOpen(value, { focus = true } = {}) {
   }
   nav.inert = !open;
   menu.dataset.open = String(open);
+  document.documentElement.classList.toggle("menu-open", open);
   toggle.setAttribute("aria-expanded", String(open));
   toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   rollLabel(open);
