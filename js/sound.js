@@ -11,7 +11,7 @@ let ctx, bus;
 const buffers = new Map(); // name → decoded AudioBuffer (or the pending promise)
 const voices = new Map(); // name → { src, gain } still playing
 const lastAt = new Map();
-const MIN_GAP = { hover: 90, "archive-hover": 120 }; // ms; sounds not listed may repeat freely
+const MIN_GAP = { "menu-hover": 90, "archive-hover": 120 }; // ms; sounds not listed may repeat freely
 
 function context() {
   if (!Ctx) return null;
