@@ -1,6 +1,6 @@
-// Staggered menu (after reactbits.dev): the "Menu" label in the header (top right) sweeps in a grey
-// layer, a black one and the white panel from the right, then the numbered links rise one by one;
-// hovering a link ticks. Black and white only. Styles and timings: the "Menu" block in style.css.
+// Menu, after dizmar.xyz: the "Menu" label in the header (top right) drops a full-screen black
+// curtain from the top and the big links rise one by one out of a mask; hovering a link ticks.
+// Black and white only. Styles and timings: the "Menu" block in style.css.
 import { play, preload } from "./sound.js";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const menu = document.querySelector("#menu");
