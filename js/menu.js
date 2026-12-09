@@ -135,11 +135,15 @@ menu.addEventListener("click", (e) => {
   if (a.origin === location.origin && a.pathname !== location.pathname) {
     e.preventDefault();
     closeMenu({ focus: false });
-    // Archive: dive into the eye on the way there (js/eye-dive.js).
+    // Archive: back to the eye on the landing page first, then dive into it (js/eye-dive.js).
     if (a.pathname === "/archive/" && !reduce.matches) {
       const plain = () => navigate?.(a.href) || (location.href = a.href);
       import("./eye-dive.js")
-        .then((m) => (m.canEyeDive() ? m.eyeDive(plain) : plain()))
+        .then(async (m) => {
+          if (!m.canEyeDive()) return plain();
+          await toTheEye();
+          m.eyeDive(plain);
+        })
         .catch(plain);
       return;
     }
@@ -156,3 +160,19 @@ menu.addEventListener("click", (e) => {
 
 // Coming back with "back" can restore the page with the menu open: close it at once.
 addEventListener("pageshow", (e) => e.persisted && open && closeMenu({ focus: false }));
+
+// Brings the visitor to the eye (the top of the landing page) and waits until it is showing.
+async function toTheEye() {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  if (location.pathname !== "/") {
+    if (!navigate?.("/")) return;
+    scrollTo({ top: 0, behavior: "instant" });
+  } else if (scrollY > 2) {
+    scrollTo({ top: 0, behavior: "smooth" });
+    for (let t = 0; t < 1400 && scrollY > 2; t += 50) await wait(50);
+    scrollTo({ top: 0, behavior: "instant" });
+  }
+  const v = document.getElementById("entrance-video");
+  for (let t = 0; t < 900 && v && v.readyState < 2; t += 50) await wait(50);
+  await wait(450); // let the menu finish closing over the eye
+}

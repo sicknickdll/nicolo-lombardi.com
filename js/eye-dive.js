@@ -4,6 +4,7 @@
 // video frame is ready, its poster. The lids use the same warp as the landing intro (js/intro.js).
 // Skipped (plain navigation) with reduced motion or without WebGL.
 import { hero, heroPoster } from "./data.js";
+import { play, preload } from "./sound.js";
 
 // Eye opening and lids in video pixels (1280×720), as in js/intro.js; FOCUS is the iris, where
 // the camera dives.
@@ -11,7 +12,7 @@ const EYE = { x: 645, y: 388, rx: 290, ry: 142, tilt: -0.06 };
 const LID = { above: 260, below: 110, meet: 0.74 };
 const FOCUS = { x: 632, y: 385 };
 // ms from the click.
-const T = { fade: 180, lettersAt: 80, openFrom: 220, openTo: 820, diveFrom: 760, diveTo: 1420, flashFrom: 1240, go: 1420, out: 480 };
+const T = { lettersAt: 120, openFrom: 350, openTo: 1300, diveFrom: 1200, diveTo: 2250, flashFrom: 1980, go: 2250, out: 700 };
 const ZOOM = 70; // how far the camera travels in (scale at the end of the dive)
 
 const VERT = `attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
@@ -79,6 +80,7 @@ export function warmEyeDive() {
     poster = new Image();
     poster.src = heroPoster;
   }
+  preload("eye-dive");
 }
 
 export function canEyeDive() {
@@ -157,6 +159,7 @@ export function eyeDive(go) {
     if (!t0) {
       t0 = now;
       wrap.classList.add("is-on");
+      play("eye-dive", 0.85); // assets/sounds/eye-dive.mp3: shimmer, whoosh, impact on the flash
       setTimeout(() => wrap.classList.add("is-dropping"), T.lettersAt);
     }
     const t = now - t0;
@@ -168,8 +171,8 @@ export function eyeDive(go) {
     const zoom = Math.exp(Math.log(ZOOM) * k) * (1 - 0.04 * Math.sin(Math.PI * Math.min(1, d * 3.2)));
     gl.uniform1f(U.open, open);
     gl.uniform1f(U.zoom, zoom);
-    gl.uniform1f(U.blur, Math.min(0.85, 1.6 * Math.pow(d, 1.6)));
-    gl.uniform1f(U.fov, 1.4 * Math.pow(d, 1.3));
+    gl.uniform1f(U.blur, Math.min(0.88, 1.7 * Math.pow(d, 1.6)));
+    gl.uniform1f(U.fov, 1.6 * Math.pow(d, 1.3));
     gl.uniform1f(U.flash, Math.pow(span(t, T.flashFrom, T.go), 1.5));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (t >= T.go && !went) finish(false);
