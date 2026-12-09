@@ -63,6 +63,8 @@ export function smoothScroll() {
   const onWheel = (e) => {
     if (e.defaultPrevented || e.ctrlKey || !e.cancelable) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    // The landing page uses native scroll-snap (style.css), which must not be fought.
+    if (document.querySelector(".reveal-list")) return;
     if (locked() || maxY() <= 0) return;
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1) * SPEED;
     if (e.target instanceof Element && ownScroller(e.target, dy)) return;
