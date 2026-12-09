@@ -5753,3 +5753,15 @@ html.eye-diving .header {
 html.contact-open {
   overflow: hidden;
 }
+.contact-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.contact .contact-send:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
