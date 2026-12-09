@@ -49,6 +49,7 @@ function setOpen(value, { focus = true } = {}) {
   if (open) {
     markCurrent();
     preload("select");
+    import("./eye-dive.js").then((m) => m.warmEyeDive()).catch(() => {});
     preload("menu-hover"); // decoded now, from this click, so the first hover is instant and clean
   }
   nav.inert = !open;
@@ -134,6 +135,14 @@ menu.addEventListener("click", (e) => {
   if (a.origin === location.origin && a.pathname !== location.pathname) {
     e.preventDefault();
     closeMenu({ focus: false });
+    // Archive: dive into the eye on the way there (js/eye-dive.js).
+    if (a.pathname === "/archive/" && !reduce.matches) {
+      const plain = () => navigate?.(a.href) || (location.href = a.href);
+      import("./eye-dive.js")
+        .then((m) => (m.canEyeDive() ? m.eyeDive(plain) : plain()))
+        .catch(plain);
+      return;
+    }
     if (!navigate?.(a.href)) setTimeout(() => (location.href = a.href), reduce.matches ? 0 : 300);
     return;
   }
