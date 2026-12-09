@@ -177,3 +177,22 @@ async function toTheEye() {
   for (let t = 0; t < 900 && v && v.readyState < 2; t += 50) await wait(50);
   await wait(450); // let the menu finish closing over the eye
 }
+
+// Letter roll (style.css, "Letter roll"): each menu link's text split into letters.
+if (!reduce.matches)
+  links.forEach((a) => {
+    const host = a.querySelector("span");
+    if (!host || host.children.length) return;
+    const text = host.textContent;
+    a.setAttribute("aria-label", text);
+    const roll = document.createElement("span");
+    roll.className = "roll";
+    roll.setAttribute("aria-hidden", "true");
+    [...text].forEach((l, i) => {
+      const s = document.createElement("span");
+      s.textContent = l;
+      s.style.setProperty("--i", i);
+      roll.append(s);
+    });
+    host.replaceChildren(roll);
+  });
