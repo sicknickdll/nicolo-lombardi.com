@@ -1,10 +1,9 @@
 // Contact window, after dizmar.xyz: the menu's "Contact" opens a full-screen black window with a
 // classic form (Name, Email, Message) on thin white lines, the e-mail address (to copy or open in
-// the mail app), Instagram and LinkedIn at the foot, and the anime eye looping small at the bottom.
+// the mail app), Instagram and LinkedIn at the foot.
 // "Send" posts the message to Formspree (FORM_ENDPOINT, 15 s limit); if that fails, the mail app
 // opens with the message already written. What you
 // type is kept if you close and reopen it. Esc or "Close ×" fades it out. Styles: "Contact" in style.css.
-import { hero, heroPoster } from "./data.js";
 
 const EMAIL = "hello.nicolombardi@gmail.com";
 const FORM_ENDPOINT = "https://formspree.io/f/mwlbvozw"; // public form address, not a secret
@@ -59,12 +58,9 @@ function build() {
     setTimeout(() => (copy.textContent = "Copy email"), 1800);
   });
   const close = el("button", { type: "button", className: "contact-close", textContent: "Close ×" });
-  const eye = el("video", { className: "contact-eye", muted: true, loop: true, playsInline: true, autoplay: true, poster: heroPoster, ariaHidden: "true" });
-  eye.innerHTML = `<source src="${hero}" type="video/webm"><source src="${hero.replace(/\.webm$/, ".mp4")}" type="video/mp4">`;
   dialog = el("dialog", { className: "contact" }, [
     el("h2", { className: "contact-title", id: "contact-title", textContent: "Contact" }),
     close,
-    eye,
     el("div", { className: "contact-panel" }, [
       form,
       el("div", { className: "contact-direct" }, [
@@ -85,7 +81,6 @@ function build() {
   });
   dialog.addEventListener("close", () => {
     document.documentElement.classList.remove("contact-open");
-    eye.pause();
   });
   document.body.append(dialog);
 }
@@ -147,7 +142,6 @@ export function openContact() {
   dialog.classList.remove("is-closing");
   document.documentElement.classList.add("contact-open");
   dialog.showModal();
-  dialog.querySelector(".contact-eye").play().catch(() => {});
   inputs.name.focus({ preventScroll: true });
 }
 export function closeContact() {
