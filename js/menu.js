@@ -138,7 +138,13 @@ menu.addEventListener("click", (e) => {
     closeMenu({ focus: false });
     // Archive: back to the eye on the landing page first, then dive into it (js/eye-dive.js).
     if (a.pathname === "/archive/" && !reduce.matches) {
-      const plain = () => navigate?.(a.href) || (location.href = a.href);
+      // Only the eye: the name, the tagline and the header hide for the whole transition.
+      const root = document.documentElement;
+      root.classList.add("eye-diving");
+      const plain = () => {
+        navigate?.(a.href) || (location.href = a.href);
+        setTimeout(() => root.classList.remove("eye-diving"), 500);
+      };
       import("./eye-dive.js")
         .then(async (m) => {
           if (!m.canEyeDive()) return plain();

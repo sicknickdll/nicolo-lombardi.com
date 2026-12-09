@@ -96,12 +96,7 @@ export function eyeDive(go) {
   wrap.className = "eye-dive";
   wrap.setAttribute("aria-hidden", "true");
   const canvas = document.createElement("canvas");
-  const name = document.createElement("div");
-  name.className = "eye-dive-name";
-  name.innerHTML = [..."NICOLÓ LOMBARDI"]
-    .map((l, i) => `<span style="--i:${i}"><span>${l === " " ? "&nbsp;" : l}</span></span>`)
-    .join("");
-  wrap.append(canvas, name);
+  wrap.append(canvas);
   document.body.append(wrap);
 
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false });
@@ -160,7 +155,6 @@ export function eyeDive(go) {
       t0 = now;
       wrap.classList.add("is-on");
       play("eye-dive", 0.85); // assets/sounds/eye-dive.mp3: shimmer, whoosh, impact on the flash
-      setTimeout(() => wrap.classList.add("is-dropping"), T.lettersAt);
     }
     const t = now - t0;
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
