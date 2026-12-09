@@ -48,6 +48,7 @@ function setOpen(value, { focus = true } = {}) {
   open = value;
   if (open) {
     markCurrent();
+    preload("select");
     preload("hover"); // decoded now, from this click, so the first hover is instant and clean
   }
   nav.inert = !open;
@@ -104,7 +105,10 @@ toggle.addEventListener("pointerenter", (e) => {
 nav.addEventListener("pointerleave", hidePill);
 nav.addEventListener("focusout", (e) => !nav.contains(e.relatedTarget) && hidePill());
 
-toggle.addEventListener("click", () => (open ? closeMenu() : openMenu()));
+toggle.addEventListener("click", () => {
+  play("select", 0.5);
+  open ? closeMenu() : openMenu();
+});
 
 document.addEventListener(
   "keydown",
@@ -125,6 +129,7 @@ document.addEventListener("pointerdown", (e) => open && !menu.contains(e.target)
 menu.addEventListener("click", (e) => {
   const a = e.target.closest("a");
   if (!a) return;
+  play("select", 0.5);
   if (a.protocol === "mailto:") return closeMenu({ focus: false });
   if (a.origin === location.origin && a.pathname !== location.pathname) {
     e.preventDefault();
