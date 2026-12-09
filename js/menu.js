@@ -95,6 +95,12 @@ links.forEach((a) => {
   });
   a.addEventListener("focus", () => a.matches(":focus-visible") && showPill(a));
 });
+// The Menu button itself ticks on hover too.
+toggle.addEventListener("pointerenter", (e) => {
+  if (e.pointerType === "touch") return;
+  preload("hover");
+  play("hover", 0.4);
+});
 nav.addEventListener("pointerleave", hidePill);
 nav.addEventListener("focusout", (e) => !nav.contains(e.relatedTarget) && hidePill());
 
