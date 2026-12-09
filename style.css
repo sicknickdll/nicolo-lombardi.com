@@ -5468,3 +5468,288 @@ html.eye-diving .header {
   transition: opacity 0.3s ease;
   pointer-events: none;
 }
+
+/* ── Contact (js/contact.js) ────────────────────────────────────────────────
+   After dizmar.xyz, in black and white: a full-screen black window with a classic form on thin
+   white lines, the e-mail and links at the foot, and the anime eye small at the bottom centre. */
+.contact {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 14px;
+}
+.contact:focus {
+  outline: none;
+}
+.contact::backdrop {
+  background: #000;
+}
+.contact ::selection {
+  background: #fff;
+  color: #000;
+}
+.contact button {
+  font: inherit;
+  color: inherit;
+  cursor: var(--cursor-pointer, pointer);
+}
+.contact :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+}
+.contact-title {
+  position: absolute;
+  z-index: 3;
+  top: max(24px, env(safe-area-inset-top));
+  left: 24px;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 44px;
+  text-transform: none;
+}
+.contact .contact-close {
+  position: absolute;
+  z-index: 3;
+  top: max(24px, env(safe-area-inset-top));
+  right: 24px;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+}
+.contact-close:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.contact-eye {
+  position: absolute;
+  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: clamp(120px, 12vw, 180px);
+  height: clamp(150px, 22vh, 220px);
+  translate: -50% 0;
+  object-fit: cover;
+  border-radius: 3px;
+  pointer-events: none;
+}
+@media (max-height: 760px) {
+  .contact-eye {
+    width: 96px;
+    height: 126px;
+  }
+}
+.contact-panel {
+  position: absolute;
+  z-index: 2;
+  inset: 100px 24px max(32px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 40px;
+  max-width: 1080px;
+  margin: 0 auto;
+  overflow-y: auto;
+  pointer-events: none;
+}
+.contact-panel :is(.contact-field, .contact-actions, a, button) {
+  pointer-events: auto;
+}
+.contact-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  gap: 36px 40px;
+}
+.contact-field {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.contact-field:has(textarea) {
+  grid-column: 1 / -1;
+}
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  padding: 2px 0 10px;
+  border: 0;
+  border-bottom: 1.5px solid #fff;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font-family: var(--head);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  caret-color: #fff;
+}
+.contact-field textarea {
+  min-height: calc(3 * 1.25em + 12px);
+  resize: none;
+  field-sizing: content;
+  max-height: 40dvh;
+}
+.contact-field input:focus,
+.contact-field textarea:focus,
+.contact-field [aria-invalid="true"] {
+  outline: none;
+  border-bottom-width: 3px;
+  padding-bottom: 8.5px;
+}
+.contact-field input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  -webkit-box-shadow: 0 0 0 100px #000 inset;
+  transition: background-color 9999s;
+}
+.contact-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.contact .contact-send {
+  min-height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.contact .contact-send:hover {
+  transform: scale(1.03);
+}
+.contact .contact-send:active {
+  transform: scale(0.97);
+}
+.contact-error {
+  margin: 0;
+  font-weight: 700;
+}
+.contact-error:empty {
+  display: none;
+}
+.contact-direct {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 24px;
+  margin: 0;
+  pointer-events: none;
+}
+.contact-mail {
+  margin-right: auto;
+  color: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.contact-mail:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.contact-links {
+  display: flex;
+  gap: 8px 20px;
+  margin: 0;
+}
+.contact .contact-copy,
+.contact-links a {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .contact-panel {
+    inset: calc(max(24px, env(safe-area-inset-top)) + 64px) 14px max(24px, env(safe-area-inset-bottom));
+    gap: 32px;
+    padding-bottom: 150px;
+  }
+  .contact-title {
+    left: 14px;
+  }
+  .contact .contact-close {
+    right: 14px;
+  }
+  .contact-form {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 26px;
+  }
+  .contact-field input,
+  .contact-field textarea {
+    font-size: 20px;
+  }
+  .contact-mail {
+    flex-basis: 100%;
+  }
+  .contact-eye {
+    left: auto;
+    right: 14px;
+    translate: none;
+    width: 96px;
+    height: 132px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact[open] {
+    animation: contact-in 0.3s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .contact[open] .contact-panel {
+    animation: contact-rise 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.08s both;
+  }
+  .contact[open] .contact-eye {
+    animation: contact-peek 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.2s both;
+  }
+  .contact.is-closing {
+    animation: contact-out 0.18s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+}
+@keyframes contact-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes contact-rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes contact-peek {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes contact-out {
+  to {
+    opacity: 0;
+  }
+}
+html.contact-open {
+  overflow: hidden;
+}
