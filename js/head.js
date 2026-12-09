@@ -401,12 +401,35 @@ export function mountHead(stage) {
     }
   };
 
-  // A "no" shake, for the About intro (js/about-intro.js).
-  stage.shakeHead = () => {
-    shake.v += 46;
-    setTimeout(() => (shake.v -= 70), 170);
-    setTimeout(() => (shake.v += 52), 340);
-    setTimeout(() => (shake.v -= 26), 500);
+  // About intro (js/about-intro.js): a scripted look left, look right, then a smile at the camera,
+  // each move led by a small anticipation in the opposite direction (classic animation principle).
+  // Keyframes: [seconds, look x (-1 left … 1 right), look y (-1 up … 1 down), smile].
+  const SHOW = [
+    [0, 0, 0, 0],
+    [0.3, 0.28, 0.14, 0], // anticipation: a little right and down…
+    [0.62, -1, -0.05, 0], // …then a snap to the left
+    [1.3, -0.92, 0, 0],
+    [1.52, -1.25, 0.16, 0], // anticipation: winds further left…
+    [1.86, 1, -0.05, 0], // …then across to the right
+    [2.5, 0.9, 0, 0],
+    [2.74, 0.1, 0.5, -0.25], // anticipation: dips down, lips pressed…
+    [3.02, 0, -0.1, 1], // …and pops up to the camera with a big smile
+    [4.2, 0, 0, 1],
+    [4.8, 0, 0, 0],
+  ];
+  let show = -1; // seconds into the performance, -1 when not performing
+  const showAt = (t) => {
+    let i = 0;
+    while (i < SHOW.length - 2 && t > SHOW[i + 1][0]) i++;
+    const [t0, ...a] = SHOW[i],
+      [t1, ...b] = SHOW[i + 1];
+    const u = clamp((t - t0) / (t1 - t0), 0, 1),
+      e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    return a.map((v, k) => v + (b[k] - v) * e);
+  };
+  stage.performIntro = () => {
+    show = 0;
+    return 3.0; // seconds until the smile lands
   };
 
   // ── reactions ──
@@ -443,6 +466,7 @@ export function mountHead(stage) {
     const r = canvas.getBoundingClientRect(),
       cx = r.left + r.width / 2,
       cy = r.top + r.height * 0.45;
+    if (show >= 0) return;
     look.x = Math.tanh((e.clientX - cx) / (innerWidth * 0.3));
     look.y = Math.tanh((e.clientY - cy) / (innerHeight * 0.35));
     if (drag && e.pointerId === drag.id) moveDrag(e, now);
@@ -592,6 +616,19 @@ export function mountHead(stage) {
     const idleFor = (now - lastActivity) / 1000;
     sleepy += ((!reduce && idleFor > 14 ? 1 : 0) - sleepy) * (1 - Math.exp(-dt * (idleFor > 14 ? 0.9 : 7)));
 
+    // The intro performance drives the gaze (the springs give the overshoot).
+    let showSmile = null;
+    if (show >= 0) {
+      show += dt;
+      const [x, y, s] = showAt(show);
+      look.x = x;
+      look.y = y;
+      showSmile = s;
+      if (show > 2.74 && show - dt <= 2.74) squash.v += 4; // a little bounce as it pops up
+      lastActivity = now;
+      if (show > SHOW[SHOW.length - 1][0]) show = -1;
+    }
+
     // Petting fades when it stops.
     pet = Math.max(0, pet - dt * (hovering ? 0.3 : 0.9));
 
@@ -637,6 +674,7 @@ export function mountHead(stage) {
     smileTo = smileTo * (1 - hurtAmt) - 0.9 * hurtAmt;
     smileTo = smileTo * (1 - dizzyAmt) - 0.3 * dizzyAmt + 0.25 * (grow.phase ? 1 : 0);
     smileTo *= 1 - 0.8 * sleepy;
+    if (showSmile !== null) smileTo = showSmile;
     spring(smile, smileTo, 150, 14, dt);
     spring(pucker, kissAmt, 220, 16, dt);
 
