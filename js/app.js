@@ -159,7 +159,13 @@ function showAbout() {
   main.innerHTML = aboutMarkup();
   const stage = main.querySelector(".about-head");
   let headCleanup = () => {},
+    introCleanup = () => {},
     gone = false;
+  import("./about-intro.js")
+    .then((m) => {
+      if (!gone) introCleanup = m.aboutIntro(main);
+    })
+    .catch(() => {});
   import("./head.js")
     .then((m) => {
       if (!gone) headCleanup = m.mountHead(stage);
@@ -167,6 +173,7 @@ function showAbout() {
     .catch(() => stage.classList.add("failed"));
   cleanup = () => {
     gone = true;
+    introCleanup();
     headCleanup();
   };
 }

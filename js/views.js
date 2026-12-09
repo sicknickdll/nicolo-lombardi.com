@@ -150,7 +150,7 @@ export function projectMarkup(p, backHref = `/#p-${p.id}`) {
 export function aboutMarkup() {
   return `<article class="about-page">
   <div class="about-text">
-    <h1 class="about-title">Nicoló Lombardi</h1>
+    <h1 class="about-title"><span class="about-first">Nicoló</span> <span class="about-last">Lombardi</span></h1>
     <p class="bio">AI Filmmaker, Creative Technologist and Art Director specializing in the design and production of next-generation visual content. Combining artificial intelligence, storytelling, motion, sound and creative direction, he creates campaigns and experiences for global brands.</p>
     <div class="about-columns">
       <div>
