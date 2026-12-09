@@ -1381,7 +1381,7 @@ html:has(.reveal-list) .header {
   visibility: hidden;
   pointer-events: none;
   transition:
-    clip-path 0.55s cubic-bezier(0.76, 0, 0.24, 1) 0.2s,
+    clip-path 0.55s cubic-bezier(0.77, 0, 0.175, 1) 0.2s,
     visibility 0s linear 0.75s;
 }
 .menu[data-open="true"] {
@@ -1389,7 +1389,7 @@ html:has(.reveal-list) .header {
   visibility: visible;
   pointer-events: auto;
   transition:
-    clip-path 0.6s cubic-bezier(0.76, 0, 0.24, 1),
+    clip-path 0.6s cubic-bezier(0.77, 0, 0.175, 1),
     visibility 0s;
 }
 html.arch-open .menu {
@@ -1405,8 +1405,8 @@ html.arch-open .menu {
 }
 .menu-nav {
   position: absolute;
-  left: 20px;
-  right: 20px;
+  left: 24px;
+  right: 24px;
   top: 50%;
   translate: 0 -50%;
 }
@@ -1421,11 +1421,12 @@ html.arch-open .menu {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px 24px;
-  font-size: clamp(40px, 5.6vw, 120px);
+  font-size: clamp(30px, 3.4vw, 64px); /* dizmar.xyz: small, with lots of air between them */
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.045em;
-  text-transform: uppercase;
+  text-transform: none;
+  text-rendering: optimizeLegibility;
 }
 .menu-items li {
   overflow: hidden; /* the mask */
@@ -1441,7 +1442,7 @@ html.arch-open .menu {
 .menu-items a > span {
   display: block;
   transform: translateY(112%);
-  transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1) calc((4 - var(--i)) * 40ms);
+  transition: transform 0.35s cubic-bezier(0.77, 0, 0.175, 1) calc((4 - var(--i)) * 40ms);
 }
 .menu[data-open="true"] .menu-items a > span {
   transform: none;
@@ -1449,7 +1450,34 @@ html.arch-open .menu {
 }
 @media (hover: hover) {
   .menu-items:hover a:not(:hover) {
-    opacity: 0.4;
+    opacity: 0.75;
+  }
+}
+/* Letter roll on hover (after dizmar.xyz): each letter rises one line and comes back in from
+   below, one after another. The copy underneath is the letter's own text-shadow. */
+.menu .roll {
+  --roll: calc(1lh + 0.24em);
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: top;
+  white-space: pre;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  text-shadow: 0 var(--roll) 0 currentColor;
+  text-decoration: inherit;
+}
+.menu .roll > span {
+  display: block;
+  flex-shrink: 0;
+  backface-visibility: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu .roll > span {
+    transition: transform 0.42s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--i, 0) * 20ms);
+  }
+  .menu-items a:hover .roll > span,
+  .menu-items a:focus-visible .roll > span {
+    transform: translateY(calc(-1 * var(--roll)));
   }
 }
 .menu-items a[aria-current="page"] > span {
@@ -1513,7 +1541,7 @@ html.menu-open .header .menu-toggle {
     flex-direction: column;
     flex-wrap: nowrap;
     gap: 4px;
-    font-size: min(72px, 14vw);
+    font-size: min(clamp(52px, 16vw, 84px), 12.6vw);
   }
 }
 @media (max-width: 520px) {
@@ -1912,7 +1940,7 @@ html.arch-grid-page body {
   grid-template-rows: auto minmax(0, 1fr) auto;
   background: #000;
   clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.7s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: clip-path 0.7s cubic-bezier(0.77, 0, 0.175, 1);
 }
 .arch-viewer.on {
   clip-path: inset(0);
@@ -1992,7 +2020,7 @@ html.arch-grid-page body {
   transform-origin: left;
 }
 .arch-viewer.shown .arch-facts > div::before {
-  animation: arch-rule 1.1s cubic-bezier(0.76, 0, 0.24, 1) calc(0.55s + var(--n, 0) * 0.1s) both;
+  animation: arch-rule 1.1s cubic-bezier(0.77, 0, 0.175, 1) calc(0.55s + var(--n, 0) * 0.1s) both;
 }
 .arch-facts > div:nth-child(2) {
   --n: 1;
@@ -5414,7 +5442,7 @@ html.on-hero .header .brand {
 .about-intro.about-intro-go .about-first,
 .about-intro.about-intro-go .about-last,
 .about-intro.about-intro-go .about-head {
-  transition: transform 1.1s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 1.1s cubic-bezier(0.77, 0, 0.175, 1);
 }
 .about-intro.about-intro-go .about-last {
   transition-delay: 0.06s;
