@@ -1,15 +1,18 @@
 // Contact window, after dizmar.xyz: the menu's "Contact" opens a full-screen black window with a
 // classic form (Name, Email, Message) on thin white lines, the e-mail address (to copy or open in
 // the mail app), Instagram and LinkedIn at the foot, and the anime eye looping small at the bottom.
-// "Send" opens the mail app with the message already written (no form service is set up). What you
+// "Send" posts the message to Formspree (FORM_ENDPOINT, 15 s limit); if that fails, the mail app
+// opens with the message already written. What you
 // type is kept if you close and reopen it. Esc or "Close ×" fades it out. Styles: "Contact" in style.css.
 import { hero, heroPoster } from "./data.js";
 
 const EMAIL = "hello.nicolombardi@gmail.com";
+const FORM_ENDPOINT = "https://formspree.io/f/mwlbvozw"; // public form address, not a secret
+const SEND_TIMEOUT = 15000;
 const INSTAGRAM = "https://www.instagram.com/nickprods/";
 const LINKEDIN = "https://www.linkedin.com/in/nicolo-lombardi/";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let dialog, form, inputs, errorEl, closeTimer;
+let dialog, form, inputs, errorEl, statusEl, sendBtn, trap, closeTimer, pending = false;
 
 const el = (tag, attrs = {}, kids = []) => {
   const n = Object.assign(document.createElement(tag), attrs);
@@ -30,11 +33,17 @@ function build() {
     message: el("textarea", { rows: 4, maxLength: 5000 }),
   };
   errorEl = el("p", { className: "contact-error", id: "contact-error", role: "alert" });
+  statusEl = el("p", { className: "contact-error", role: "status" });
+  sendBtn = el("button", { type: "submit", className: "contact-send", textContent: "Send" });
+  // spam trap: people never see it
+  trap = el("input", { type: "text", name: "_gotcha", tabIndex: -1, autocomplete: "off", className: "contact-trap" });
+  trap.setAttribute("aria-hidden", "true");
   form = el("form", { className: "contact-form", noValidate: true }, [
     field("name", "Name", inputs.name),
     field("email", "Email", inputs.email),
     field("message", "Message", inputs.message),
-    el("div", { className: "contact-actions" }, [el("button", { type: "submit", className: "contact-send", textContent: "Send" }), errorEl]),
+    trap,
+    el("div", { className: "contact-actions" }, [sendBtn, errorEl, statusEl]),
   ]);
   Object.values(inputs).forEach((f) => f.addEventListener("input", clearError));
   form.addEventListener("submit", (e) => {
@@ -89,6 +98,7 @@ const showError = (key) => {
 };
 function clearError() {
   errorEl.textContent = "";
+  if (!pending && statusEl) statusEl.textContent = "";
   Object.values(inputs).forEach((f) => (f.removeAttribute("aria-invalid"), f.removeAttribute("aria-describedby")));
 }
 function send() {
@@ -96,9 +106,38 @@ function send() {
   if (!v.name) return showError("name");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return showError("email");
   if (!v.message) return showError("message");
-  const subject = encodeURIComponent(`Project enquiry from ${v.name}`);
-  const body = encodeURIComponent(`${v.message}\n\n${v.name}\n${v.email}`);
-  location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+  const mailto = () => {
+    const subject = encodeURIComponent(`Project enquiry from ${v.name}`);
+    const body = encodeURIComponent(`${v.message}\n\n${v.name}\n${v.email}`);
+    location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+  };
+  if (pending) return;
+  pending = true;
+  sendBtn.disabled = true;
+  statusEl.textContent = "Sending…";
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), SEND_TIMEOUT);
+  fetch(FORM_ENDPOINT, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ name: v.name, email: v.email, message: v.message, _subject: `Project enquiry from ${v.name}`, _gotcha: trap.value }),
+    signal: ctrl.signal,
+  })
+    .then((r) => {
+      if (!r.ok) throw new Error(r.status);
+      statusEl.textContent = "Message sent ✓";
+      form.reset();
+      Object.values(inputs).forEach((f) => (f.value = ""));
+    })
+    .catch(() => {
+      statusEl.textContent = "Couldn't send: opening your mail app…";
+      setTimeout(mailto, 600);
+    })
+    .finally(() => {
+      clearTimeout(timer);
+      pending = false;
+      sendBtn.disabled = false;
+    });
 }
 
 export function openContact() {
