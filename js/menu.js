@@ -49,7 +49,7 @@ function setOpen(value, { focus = true } = {}) {
   if (open) {
     markCurrent();
     preload("select");
-    preload("hover"); // decoded now, from this click, so the first hover is instant and clean
+    preload("menu-hover"); // decoded now, from this click, so the first hover is instant and clean
   }
   nav.inert = !open;
   menu.dataset.open = String(open);
@@ -92,15 +92,15 @@ links.forEach((a) => {
   a.addEventListener("pointerenter", (e) => {
     if (e.pointerType === "touch") return;
     showPill(a);
-    play("hover", 0.4);
+    play("menu-hover", 0.4);
   });
   a.addEventListener("focus", () => a.matches(":focus-visible") && showPill(a));
 });
 // The Menu button itself ticks on hover too.
 toggle.addEventListener("pointerenter", (e) => {
   if (e.pointerType === "touch") return;
-  preload("hover");
-  play("hover", 0.4);
+  preload("menu-hover");
+  play("menu-hover", 0.4);
 });
 nav.addEventListener("pointerleave", hidePill);
 nav.addEventListener("focusout", (e) => !nav.contains(e.relatedTarget) && hidePill());
