@@ -1,10 +1,10 @@
 // About page intro: the head in the middle of the screen with NICOLÓ on its left and LOMBARDI on
-// its right; after a moment the head shakes "no" and everything moves into its own place: the
+// its right; after a moment the head looks left, then right, then smiles at you, and everything moves into its own place: the
 // head to its column, the two words into the title, and the rest of the text fades in.
 // FLIP: the page is laid out as usual; transforms put each piece at its intro spot, then are
 // released with a transition. Skipped with reduced motion.
-const HOLD = 900; // ms with everything in the middle before the shake (counted once the head shows)
-const SHAKE = 750; // ms of shaking before things move
+const HOLD = 600; // ms with everything in the middle before the head moves (counted once the head shows)
+const SHOW = 3100; // ms of the head's performance (look left, right, smile) before things move
 const WAIT = 2500; // ms to wait for the head before going on anyway
 
 export function aboutIntro(root) {
@@ -46,8 +46,8 @@ export function aboutIntro(root) {
     later(() => page.classList.remove("about-intro", "about-intro-go"), 1400);
   };
   const start = () => {
-    later(() => stage.shakeHead?.(), HOLD);
-    later(settle, HOLD + SHAKE);
+    later(() => stage.performIntro?.(), HOLD);
+    later(settle, HOLD + SHOW);
   };
   // Start counting once the head has appeared.
   const t0 = performance.now();
