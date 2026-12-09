@@ -5327,3 +5327,12 @@ html:has(.pointart) .header {
     font-size: 8vw;
   }
 }
+
+/* Landing page: the name in the top left corner shows only once you leave the eye (js/app.js). */
+.header .brand {
+  transition: opacity 0.35s ease;
+}
+html.on-hero .header .brand {
+  opacity: 0;
+  pointer-events: none;
+}
