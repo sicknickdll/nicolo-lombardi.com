@@ -32,7 +32,14 @@ function showHome() {
       .catch(() => (root.classList.remove("intro"), v.play().catch(() => {})));
   const scrollCleanup = bindReveal(main),
     eyeCleanup = eyeTracking(v);
+  // The name in the top left corner stays hidden while the eye (the intro screen) is in view.
+  const home = main.querySelector(".home");
+  const heroIO = new IntersectionObserver(([en]) => root.classList.toggle("on-hero", en.intersectionRatio > 0.5), { threshold: [0, 0.5, 1] });
+  heroIO.observe(home);
+  root.classList.add("on-hero");
   cleanup = () => {
+    heroIO.disconnect();
+    root.classList.remove("on-hero");
     v.pause();
     scrollCleanup();
     eyeCleanup();
