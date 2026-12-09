@@ -1,6 +1,8 @@
 // Landing page project blocks (markup: listMarkup in js/views.js; styles: "Reveal" in style.css).
 // Each project is one full-screen slide (scroll-snap, see "Reveal" in style.css). The loops play only
 // while they are near the screen.
+import { bindSlides } from "./slides.js";
+
 export function bindReveal(root) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sections = [...root.querySelectorAll(".reveal")];
@@ -37,7 +39,9 @@ export function bindReveal(root) {
   );
   sections.forEach((s) => io.observe(s));
 
+  const slidesCleanup = bindSlides(root);
   return () => {
+    slidesCleanup();
     io.disconnect();
     timers.forEach(clearInterval);
   };
