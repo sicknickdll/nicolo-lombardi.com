@@ -132,7 +132,15 @@ menu.addEventListener("click", (e) => {
   const a = e.target.closest("a");
   if (!a) return;
   play("select", 0.5);
-  if (a.protocol === "mailto:") return closeMenu({ focus: false });
+  // Contact opens the contact window (js/contact.js) instead of the mail app.
+  if (a.protocol === "mailto:") {
+    e.preventDefault();
+    closeMenu({ focus: false });
+    import("./contact.js")
+      .then((c) => setTimeout(c.openContact, reduce.matches ? 0 : 450))
+      .catch(() => (location.href = a.href));
+    return;
+  }
   if (a.origin === location.origin && a.pathname !== location.pathname) {
     e.preventDefault();
     closeMenu({ focus: false });
