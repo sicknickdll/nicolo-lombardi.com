@@ -5460,3 +5460,11 @@ html.on-hero .header .brand {
     opacity 0.7s ease 0.7s,
     transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.7s;
 }
+
+/* Menu → Archive: only the eye shows during the dive (js/menu.js). */
+html.eye-diving .home-entry,
+html.eye-diving .header {
+  opacity: 0 !important;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
