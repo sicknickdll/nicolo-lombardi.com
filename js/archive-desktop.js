@@ -70,7 +70,7 @@ export function bindDesktop(main) {
   // ── wallpaper: particle text that glitches into another phrase every few seconds ──
   const particles = mountParticleText(desk.querySelector(".desk-particles"), {
     text: "ARCHIVE",
-    fontFamily: getComputedStyle(root).getPropertyValue("--head").trim() || "Helvetica, Arial, sans-serif",
+    fontFamily: getComputedStyle(root).getPropertyValue("--head").trim() || "'Neue Montreal', 'Hanken Grotesk', Arial, sans-serif",
     fontWeight: 700,
     fontSize: "clamp(3rem, 12vw, 9rem)",
     density: small.matches ? 3 : 4,
