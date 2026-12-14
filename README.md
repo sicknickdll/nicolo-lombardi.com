@@ -102,7 +102,7 @@ from there, not from `js/` and `style.css`), then commit and push, `dist/` inclu
   `type` is the category shown in the viewer (Napkin, Sugar Sachet, Cup Holder…); a type containing
   "napkin" folds when clicked, anything else squeezes. `ratio` is front width ÷ height. Leave `country` / `location` empty if unknown (shows —).
   Fonts: Caslon Antique (`assets/fonts/`, used unmodified under its licence), Futura with Jost
-  as fallback, Helvetica.
+  as fallback, Neue Montreal.
 - **Head reactions** (`js/head.js`): drag or two-finger scroll rotates (too much = dizzy, eyes roll);
   move over the head = smile; tap an eye = hurt; tap the nose 3 times = it grows; tap the mouth =
   pucker; tap elsewhere = boop; press and hold, then pull = stretch (Mario 64); idle 14 s = sleeps.
@@ -303,7 +303,7 @@ still and a painting fills the screen, one of its figures pointing right at the 
 fingertip stopping just short of it; move and it's gone. It opens with a mosaic of pointing hands
 (`js/point-art/intro.js`): God's hand from the Creation of Adam, small, in the middle of a white page,
 then square tiles of other pointing hands appear around it until they fill the screen, then go out;
-a click, tap or key skips it. Then a single line in Helvetica Bold ("Click anywhere" on a
+a click, tap or key skips it. Then a single line in Neue Montreal Bold ("Click anywhere" on a
 computer, "Tap anywhere" on a phone). The label bottom right, in Montserrat (`assets/fonts/`, SIL
 Open Font License) on a Swiss grid, gives title, painter, date, medium, collection and inventory
 number, with a link to the museum's page (or to the painting's Wikipedia article when there is no

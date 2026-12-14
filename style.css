@@ -39,9 +39,27 @@
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+@font-face {
+  font-family: "Neue Montreal";
+  src: local("Neue Montreal"), local("NeueMontreal-Regular"), local("PP Neue Montreal"), local("PPNeueMontreal-Regular");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Neue Montreal";
+  src: local("Neue Montreal Medium"), local("NeueMontreal-Medium"), local("PP Neue Montreal Medium"), local("PPNeueMontreal-Medium");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Neue Montreal";
+  src: local("Neue Montreal Bold"), local("NeueMontreal-Bold"), local("PP Neue Montreal Bold"), local("PPNeueMontreal-Bold");
+  font-weight: 700;
+  font-display: swap;
+}
 :root {
-  --head: "Helvetica Neue", Helvetica, Arial, sans-serif; /* headers: Helvetica Bold, in capitals */
-  --sans: "Instrument Sans", "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --head: "Neue Montreal", "PP Neue Montreal", "Hanken Grotesk", Arial, sans-serif; /* headers: Neue Montreal Bold, in capitals */
+  --sans: "Instrument Sans", "Hanken Grotesk", "Neue Montreal", Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   color-scheme: dark;
   --ink: #fff;
@@ -1693,7 +1711,7 @@ html.light .client-logos img {
 
 /* ── Archive ────────────────────────────────────────────────────────────────
    Fonts: Caslon Antique (titles, names, values), Futura (descriptions; Jost, a close
-   match, where Futura isn't installed) and Helvetica (labels, controls).
+   match, where Futura isn't installed) and Neue Montreal (labels, controls).
    Caslon Antique: licence in assets/fonts/CaslonAntique-LICENSE.txt, files used unmodified. */
 @font-face {
   font-family: "Caslon Antique";
@@ -2188,7 +2206,7 @@ html.arch-grid-page body {
 }
 
 /* ── Headers ────────────────────────────────────────────────────────────────
-   Helvetica Bold in capitals for the header bar (name + Menu), every heading and the project titles.
+   Neue Montreal Bold in capitals for the header bar (name + Menu), every heading and the project titles.
    Body text stays in --sans. The Archive keeps its own type (Caslon). */
 .header .brand,
 .menu-toggle,
@@ -4019,7 +4037,7 @@ html.tarot-page .header {
   }
 }
 
-/* Archive windows: everything in Helvetica */
+/* Archive windows: everything in Neue Montreal */
 .dw,
 .dw *,
 .dw .caslon,
@@ -5043,7 +5061,7 @@ html:has(.pointart) .header {
   overflow: hidden;
   background: #fff;
   color: #111;
-  font: 400 13px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 400 13px/1.4 "Neue Montreal", "PP Neue Montreal", "Hanken Grotesk", Arial, sans-serif;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -5073,10 +5091,10 @@ html:has(.pointart) .header {
   text-align: center;
   pointer-events: none;
 }
-/* after the opening: one line, Helvetica Light */
+/* after the opening: one line, Neue Montreal */
 .is-hint {
   margin: 0;
-  font: 700 clamp(17px, 1.6vw, 22px) / 1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 700 clamp(17px, 1.6vw, 22px) / 1.2 "Neue Montreal", "PP Neue Montreal", "Hanken Grotesk", Arial, sans-serif;
   letter-spacing: 0.01em;
   color: #111;
   opacity: 0;
@@ -5162,7 +5180,7 @@ html:has(.pointart) .header {
   padding: 18px 20px 16px;
   background: #fff;
   color: #000;
-  font: 400 11px/1.4 "Montserrat", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 400 11px/1.4 "Montserrat", "Neue Montreal", "PP Neue Montreal", "Hanken Grotesk", Arial, sans-serif;
   user-select: text;
   -webkit-user-select: text;
 }
@@ -5233,7 +5251,7 @@ html:has(.pointart) .header {
   max-width: calc(100% - 24px);
   margin: 0;
   transform: translateX(-50%);
-  font: 400 9px/1.3 "Montserrat", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 400 9px/1.3 "Montserrat", "Neue Montreal", "PP Neue Montreal", "Hanken Grotesk", Arial, sans-serif;
   letter-spacing: 0.02em;
   text-align: center;
   color: #9a9a9a;
