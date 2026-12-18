@@ -282,6 +282,16 @@ export const collections = [
         bulge: 0.012,
         ...scan("la-barra", "farnese-caffe"),
       },
+      {
+        id: "artcafe-napkin",
+        name: "Artcafé",
+        type: "Napkin",
+        country: "Italy",
+        location: "Parma",
+        ratio: 0.7108,
+        bulge: 0.012,
+        ...scan("la-barra", "artcafe-napkin"),
+      },
     ],
   },
 ];
