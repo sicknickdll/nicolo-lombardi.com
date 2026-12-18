@@ -247,7 +247,7 @@ export const collections = [
         name: "Fast Zuccheri",
         type: "Sugar Sachet",
         country: "Italy",
-        location: "Unknown",
+        location: "Parma",
         ratio: 0.6391,
         bulge: 0.045,
         ...scan("la-barra", "fast-zuccheri"),
