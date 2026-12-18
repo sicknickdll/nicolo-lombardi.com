@@ -292,6 +292,16 @@ export const collections = [
         bulge: 0.012,
         ...scan("la-barra", "artcafe-napkin"),
       },
+      {
+        id: "fast-zuccheri-white",
+        name: "Fast Zuccheri",
+        type: "Sugar Sachet",
+        country: "Italy",
+        location: "Cremona",
+        ratio: 1.4779,
+        bulge: 0.045,
+        ...scan("la-barra", "fast-zuccheri-white"),
+      },
     ],
   },
 ];
