@@ -302,6 +302,16 @@ export const collections = [
         bulge: 0.045,
         ...scan("la-barra", "fast-zuccheri-white"),
       },
+      {
+        id: "dietor",
+        name: "Dietor",
+        type: "Sugar Sachet",
+        country: "Italy",
+        location: "Cremona",
+        ratio: 1.5176,
+        bulge: 0.045,
+        ...scan("la-barra", "dietor"),
+      },
     ],
   },
 ];
