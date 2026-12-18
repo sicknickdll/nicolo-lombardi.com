@@ -242,6 +242,16 @@ export const collections = [
         bulge: 0.012,
         ...scan("la-barra", "dini-caffe"),
       },
+      {
+        id: "fast-zuccheri",
+        name: "Fast Zuccheri",
+        type: "Sugar Sachet",
+        country: "Italy",
+        location: "Unknown",
+        ratio: 0.6391,
+        bulge: 0.045,
+        ...scan("la-barra", "fast-zuccheri"),
+      },
     ],
   },
 ];
